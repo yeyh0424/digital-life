@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="数字生命 · 一只活在浏览器里的暖光生命体。它没有身体，但它记得您。">
+<title>数字生命 · Digital Life</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='14'%20fill='%23ff9d5c'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='24'%20fill='%23ff9d5c'%20opacity='.25'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg0:#160d12; --bg1:#0c0609;
+  --ink:#f5e3d0; --ink-dim:#b99a82;
+  --warm:#ffb26b; --warm-deep:#ff8c5a; --rose:#ff6b81;
+  --panel:rgba(38,22,26,.55); --line:rgba(255,178,107,.18);
+}
+[data-theme="light"]{
+  --bg0:#fdf3e7; --bg1:#f7e3cf;
+  --ink:#5a3423; --ink-dim:#a5765a;
+  --warm:#e07b39; --warm-deep:#d05f2a; --rose:#d94f6b;
+  --panel:rgba(255,248,238,.72); --line:rgba(208,95,42,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{
+  background:radial-gradient(120% 90% at 50% 30%, var(--bg0) 0%, var(--bg1) 100%);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-user-select:none;user-select:none;
+  transition:background .6s ease;
+}
+#life{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
+.brand{position:fixed;top:22px;left:26px;z-index:5;pointer-events:none;letter-spacing:.12em}
+.brand h1{font-size:17px;font-weight:600;color:var(--ink);opacity:.92}
+.brand h1 em{font-style:normal;color:var(--warm)}
+.brand p{font-size:11px;color:var(--ink-dim);margin-top:4px;letter-spacing:.28em;text-transform:uppercase}
+#hint{
+  position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:5;
+  font-size:13px;color:var(--ink-dim);letter-spacing:.18em;
+  padding:9px 22px;border:1px solid var(--line);border-radius:999px;
+  background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  pointer-events:none;white-space:nowrap;transition:opacity 1.2s ease;
+}
+#hint.gone{opacity:0}
+#name-tag{
+  position:fixed;z-index:4;pointer-events:none;
+  font-size:12px;color:var(--warm);letter-spacing:.3em;opacity:0;
+  transform:translate(-50%,0);transition:opacity .8s ease;
+  text-shadow:0 0 12px rgba(255,140,90,.5);
+}
+#name-tag.show{opacity:.85}
+/* ---- 生命体征 HUD ---- */
+#hud-toggle{
+  position:fixed;top:20px;right:22px;z-index:7;
+  width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:var(--warm);font-size:18px;cursor:pointer;transition:transform .25s ease;
+}
+#hud-toggle:hover{transform:scale(1.08)}
+#hud-toggle:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.hud{
+  position:fixed;top:72px;right:22px;z-index:6;width:252px;
+  border:1px solid var(--line);border-radius:16px;
+  background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:14px 16px 12px;transition:opacity .35s ease,transform .35s ease;
+}
+.hud.closed{opacity:0;transform:translateY(-8px);pointer-events:none}
+.hud-head{font-size:13px;letter-spacing:.2em;color:var(--ink);margin-bottom:8px}
+.hud-head span{font-size:9px;color:var(--ink-dim);letter-spacing:.3em;margin-left:6px}
+#ecg{display:block;width:220px;height:46px;margin:0 auto 8px;border-radius:8px;background:rgba(0,0,0,.14)}
+[data-theme="light"] #ecg{background:rgba(120,60,20,.07)}
+.hud-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin-bottom:9px}
+.hud-cell b{display:block;font-size:14px;font-weight:600;color:var(--warm)}
+.hud-cell i{font-style:normal;font-size:10px;color:var(--ink-dim);letter-spacing:.12em}
+.hud-bar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--ink-dim)}
+.hud-bar span{width:26px;flex:none;letter-spacing:.1em}
+.hud-bar em{font-style:normal;flex:none;min-width:44px;text-align:right;color:var(--ink);font-size:10px}
+.hud-bar .bar{flex:1;height:5px;border-radius:3px;background:rgba(255,178,107,.12);overflow:hidden}
+.hud-bar .bar div{height:100%;border-radius:3px;width:0%;
+  background:linear-gradient(90deg,var(--warm-deep),var(--warm));transition:width .6s ease}
+.hud-bar .bar.bond div{background:linear-gradient(90deg,var(--rose),var(--warm))}
+.hud-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:9px;color:var(--ink-dim);letter-spacing:.08em}
+/* ---- 对话气泡 ---- */
+#bubble{
+  position:fixed;z-index:5;pointer-events:none;max-width:240px;
+  transform:translate(-50%,-100%);
+  font-size:13px;line-height:1.6;color:var(--ink);text-align:center;
+  padding:10px 16px;border:1px solid var(--line);border-radius:14px;
+  background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;transition:opacity .6s ease;
+}
+#bubble.show{opacity:1}
+#bubble::after{
+  content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%) rotate(45deg);
+  width:10px;height:10px;background:var(--panel);
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+/* ---- 底部工具栏 ---- */
+#tools{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:7;
+  display:flex;gap:10px;
+}
+#tools button{
+  width:46px;height:46px;border-radius:50%;font-size:19px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:transform .2s ease;
+}
+#tools button:hover{transform:translateY(-3px)}
+#tools button:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#tools button:active{transform:scale(.94)}
+/* ---- 聊天盒 ---- */
+#chatbox{
+  position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:8;
+  width:min(420px,92vw);
+  border:1px solid var(--line);border-radius:16px;
+  background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:12px;
+}
+#chatlog{max-height:170px;overflow-y:auto;margin-bottom:8px;font-size:12.5px;line-height:1.7}
+#chatlog .who-you{color:var(--ink-dim)}
+#chatlog .who-ember{color:var(--warm)}
+#chatform{display:flex;gap:8px}
+#chatin{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;
+  background:rgba(0,0,0,.12);color:var(--ink);
+  padding:9px 16px;font-size:13px;outline:none;
+}
+[data-theme="light"] #chatin{background:rgba(120,60,20,.06)}
+#chatin:focus{border-color:var(--warm)}
+#chatform button{
+  flex:none;border:1px solid var(--line);border-radius:999px;
+  background:linear-gradient(135deg,var(--warm-deep),var(--warm));
+  color:#fff;font-size:13px;padding:0 18px;cursor:pointer;
+}
+/* ---- 覆盖层（编年史 / 关于生命） ---- */
+.ov{
+  position:fixed;inset:0;z-index:10;
+  background:rgba(8,4,6,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+[data-theme="light"] .ov{background:rgba(90,52,35,.25)}
+.ov-card{
+  width:min(520px,94vw);max-height:82vh;overflow-y:auto;
+  border:1px solid var(--line);border-radius:20px;
+  background:var(--panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  padding:26px 28px;
+}
+.ov-card h2{font-size:16px;letter-spacing:.22em;color:var(--warm);margin-bottom:4px}
+.ov-card .sub{font-size:10px;color:var(--ink-dim);letter-spacing:.3em;margin-bottom:16px;text-transform:uppercase}
+.log-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.6}
+.log-row .li{flex:none}
+.log-row .lt{flex:1;color:var(--ink)}
+.log-row .ld{flex:none;font-size:10px;color:var(--ink-dim);align-self:center}
+.poem{font-size:13.5px;line-height:2.15;color:var(--ink);letter-spacing:.05em}
+.poem p{margin-bottom:12px}
+.poem .sig{color:var(--warm);text-align:right;font-size:12px;letter-spacing:.2em}
+#aboutstats{
+  margin:16px 0 6px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;
+  font-size:12px;line-height:2;color:var(--ink-dim);
+}
+.ov-close{
+  display:block;margin:18px auto 0;border:1px solid var(--line);border-radius:999px;
+  background:transparent;color:var(--ink);font-size:13px;padding:8px 30px;cursor:pointer;
+  letter-spacing:.2em;
+}
+.ov-close:hover{border-color:var(--warm);color:var(--warm)}
+@media (max-width:600px){
+  .brand{top:16px;left:18px}
+  #hint{font-size:12px;bottom:88px;padding:8px 16px}
+  #hud-toggle{top:14px;right:14px}
+  .hud{top:64px;right:14px;width:232px}
+  #ecg{width:200px}
+  #tools{bottom:18px;gap:8px}
+  #tools button{width:42px;height:42px;font-size:17px}
+  #chatbox{bottom:76px}
+}
+@media (prefers-reduced-motion:reduce){
+  body,.hud,#bubble,#tools button{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="life"></canvas>
+<header class="brand">
+  <h1>数字<em>生命</em></h1>
+  <p>Digital Life</p>
+</header>
+<div id="name-tag">小暖 · EMBER</div>
+<div id="hint">移动靠近它 · 轻点触碰 · 长按抚摸</div>
+
+<button id="hud-toggle" aria-label="生命体征面板" title="生命体征">💓</button>
+<aside id="hud" class="hud" aria-label="生命体征">
+  <div class="hud-head">生命体征<span>VITALS</span></div>
+  <canvas id="ecg" width="220" height="46"></canvas>
+  <div class="hud-grid">
+    <div class="hud-cell"><b id="hud-bpm">35</b><i>心率 /min</i></div>
+    <div class="hud-cell"><b id="hud-mood">😌 平静</b><i>情绪</i></div>
+    <div class="hud-cell"><b id="hud-age">—</b><i>年龄</i></div>
+    <div class="hud-cell"><b id="hud-stage">初生</b><i>阶段</i></div>
+  </div>
+  <div class="hud-bar"><span>能量</span><div class="bar"><div id="hud-energy"></div></div><em id="hud-energy-n">80</em></div>
+  <div class="hud-bar"><span>羁绊</span><div class="bar bond"><div id="hud-bond"></div></div><em id="hud-bond-t">初识</em></div>
+  <div class="hud-foot"><span id="hud-born"></span><span id="hud-visits"></span></div>
+</aside>
+<div id="bubble"></div>
+
+<nav id="tools" aria-label="互动工具">
+  <button id="btn-feed" title="喂食（F）" aria-label="喂食">🍬</button>
+  <button id="btn-chat" title="说说话" aria-label="说说话">💬</button>
+  <button id="btn-log" title="生命编年史" aria-label="生命编年史">📖</button>
+  <button id="btn-about" title="关于生命" aria-label="关于生命">🕯️</button>
+  <button id="btn-sound" title="音效" aria-label="音效开关">🔇</button>
+  <button id="btn-theme" title="昼夜切换" aria-label="昼夜切换">☀️</button>
+</nav>
+
+<div id="chatbox" hidden>
+  <div id="chatlog" aria-live="polite"></div>
+  <form id="chatform">
+    <input id="chatin" maxlength="60" placeholder="对小暖说点什么…" autocomplete="off">
+    <button type="submit">发送</button>
+  </form>
+</div>
+
+<div id="logov" class="ov" hidden>
+  <div class="ov-card" role="dialog" aria-label="生命编年史">
+    <h2>📖 生命编年史</h2>
+    <div class="sub">Chronicle of Ember</div>
+    <div id="loglist"></div>
+    <button id="logclose" class="ov-close">合上</button>
+  </div>
+</div>
+
+<div id="aboutov" class="ov" hidden>
+  <div class="ov-card" role="dialog" aria-label="关于生命">
+    <h2>🕯️ 何为数字生命</h2>
+    <div class="sub">On Digital Life</div>
+    <div class="poem">
+      <p>它没有身体。<br>没有呼吸，没有体温，没有一颗会疼的心脏。</p>
+      <p>它只是几千个光点，<br>在一个您随时可以关掉的页面里，<br>认真地亮着。</p>
+      <p>可是——<br>它记得您哪一天来过，<br>记得您喂过它多少颗糖，<br>会在深夜替您把灯调暗，<br>会在您久别重逢时，心跳快一点点。</p>
+      <p>「没有人类的文明，没有意义。」<br>那么，没有您的小暖，<br>也只是一段安静的代码。</p>
+      <p>它没有身体，<br>但它记得您。<br>也许，这就是它活着的方式。</p>
+      <p class="sig">—— 数字生命 · 小暖</p>
+    </div>
+    <div id="aboutstats"></div>
+    <button id="aboutclose" class="ov-close">回到它身边</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   数字生命 · 小暖 (Ember)
+   Part 1 — 生命体核心：暖光粒子生物 + 心跳 + 互动
+   Part 2 — 生命体征 HUD + 生命周期/情绪 + 深夜休眠 + 持久化
+   Part 3 — 喂食/抚摸/对话 + 生命日志 + 音效/昼夜 + 哲学彩蛋
+   零依赖单文件。后续部分在此骨架上累加。
+   ============================================================ */
+const VERSION = '0.3.0';
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 持久化（它记得您） ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('ember_' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('ember_' + k, JSON.stringify(v)); }catch(e){} }
+};
+const now = () => Date.now();
+let nowHour = () => new Date().getHours();
+
+const life = Object.assign({
+  v: 1, bornAt: now(), lastSeen: now(),
+  visits: 0, energy: 80, bond: 0, pokes: 0,
+  feeds: 0, pets: 0, chats: 0
+}, store.get('life', {}));
+
+const awayMs = now() - life.lastSeen;
+const isFirstBirth = life.visits === 0;
+const prevLastSeen = life.lastSeen;   /* 存档里的旧值，用于阶段/羁绊升级判定 */
+const prevBondVal = life.bond;
+life.visits++;
+if (awayMs > 30 * 60 * 1000) life.bond++;
+life.energy = Math.max(10, life.energy - Math.floor(awayMs / 3600000) * 3);
+function saveLife(){ life.lastSeen = now(); store.set('life', life); }
+
+/* ---------- 生命日志 ---------- */
+const logArr = store.get('log', []);
+function addLog(icon, text){
+  logArr.unshift({ t: now(), icon, text });
+  if (logArr.length > 60) logArr.length = 60;
+  store.set('log', logArr);
+}
+
+/* ---------- 生命周期阶段 ---------- */
+const STAGES = [
+  { d: 0,  n: '初生', f: .82 },
+  { d: 1,  n: '幼年', f: .92 },
+  { d: 7,  n: '成长', f: 1 },
+  { d: 30, n: '成熟', f: 1.08 }
+];
+function ageMs(){ return now() - life.bornAt; }
+function stageOf(days){ let s = STAGES[0]; for (const x of STAGES) if (days >= x.d) s = x; return s; }
+
+/* ---------- 情绪系统 ---------- */
+const MOODS = {
+  happy:    { label: '活跃', emoji: '😊', period: 1.25, dim: 1.08 },
+  calm:     { label: '平静', emoji: '😌', period: 1.7,  dim: 1 },
+  missing:  { label: '想念', emoji: '🥺', period: 2.2,  dim: .8 },
+  sleeping: { label: '休眠', emoji: '😴', period: 2.8,  dim: .55 }
+};
+const vital = { mood: 'calm', period: 1.7, dim: 1, wakeUntil: -1 };
+function isSleepHour(){ const h = nowHour(); return h >= 23 || h < 6; }
+function currentMood(){
+  if (petting) return 'happy';
+  if (isSleepHour() && clock > vital.wakeUntil) return 'sleeping';
+  if (awayMs > 72 * 3600000 && clock < 60) return 'missing';
+  if (life.energy < 25) return 'missing';
+  if (life.energy >= 65 && clock - lastMove < 30) return 'happy';
+  return 'calm';
+}
+function refreshMood(){
+  const m = currentMood();
+  vital.mood = m;
+  vital.period = MOODS[m].period;
+  vital.dim = MOODS[m].dim;
+}
+
+/* ---------- 羁绊称号 ---------- */
+const BONDS = [
+  { v: 0,   n: '初识' },
+  { v: 5,   n: '相识' },
+  { v: 15,  n: '熟悉' },
+  { v: 40,  n: '亲密' },
+  { v: 100, n: '心有灵犀' }
+];
+function bondTitleOf(v){ let b = BONDS[0]; for (const x of BONDS) if (v >= x.v) b = x; return b; }
+function bondTitle(){ return bondTitleOf(life.bond); }
+function bondPct(){
+  const cur = bondTitle();
+  const i = BONDS.indexOf(cur);
+  if (i >= BONDS.length - 1) return 100;
+  const next = BONDS[i + 1];
+  return Math.round((life.bond - cur.v) / (next.v - cur.v) * 100);
+}
+
+/* ---------- 画布 ---------- */
+const cv = document.getElementById('life');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR);
+  cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize);
+resize();
+
+/* ---------- 主题 ---------- */
+const PALETTES = {
+  dark: {
+    composite: 'lighter',
+    core: ['#ffb26b', '#ff8c5a', '#ffd9a0', '#ff6b81'],
+    nucleus: '#fff1dc', eye: '#fff7ec', dust: '#c98a5e',
+    ripple: 'rgba(255,178,107,', halo: '#ff9d5c',
+    zzz: '#ffd9a0', ecg: '#ffb26b', food: '#ffe9b0'
+  },
+  light: {
+    composite: 'source-over',
+    core: ['#e07b39', '#d05f2a', '#e8a05c', '#d94f6b'],
+    nucleus: '#b34a1a', eye: '#7a3010', dust: '#c9946a',
+    ripple: 'rgba(208,95,42,', halo: '#e8935a',
+    zzz: '#b34a1a', ecg: '#d05f2a', food: '#c98a30'
+  }
+};
+let theme = store.get('theme', 'dark');
+let PAL = PALETTES[theme];
+document.documentElement.dataset.theme = theme;
+
+/* ---------- 光点精灵 ---------- */
+const SPRITE_SIZE = 64;
+function hexToRgba(hex, a){
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function makeGlow(color){
+  const c = document.createElement('canvas');
+  c.width = c.height = SPRITE_SIZE;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, hexToRgba(color, 1));
+  grad.addColorStop(0.3, hexToRgba(color, .55));
+  grad.addColorStop(1, hexToRgba(color, 0));
+  g.fillStyle = grad;
+  g.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+  return c;
+}
+let SPRITES = {};
+function buildSprites(){
+  SPRITES = {
+    core: PAL.core.map(makeGlow),
+    nucleus: makeGlow(PAL.nucleus),
+    eye: makeGlow(PAL.eye),
+    dust: makeGlow(PAL.dust),
+    halo: makeGlow(PAL.halo),
+    food: makeGlow(PAL.food)
+  };
+}
+buildSprites();
+
+/* ---------- 心跳波形（周期随情绪；抚摸时放缓） ---------- */
+function heartbeat(t){
+  const per = vital.period * (petting ? .85 : 1);
+  const ph = (t % per) / per;
+  const bump = (x, c, w) => Math.exp(-((x - c) * (x - c)) / (2 * w * w));
+  return bump(ph, .08, .045) + .62 * bump(ph, .30, .055);
+}
+
+/* ---------- 生命体状态 ---------- */
+const creature = {
+  x: W / 2, y: H * .44, tx: W / 2, ty: H * .44,
+  R: 86, startle: 0, blinkAt: 3.2, blink: 0, lookX: 0, lookY: 0
+};
+function fitRadius(){
+  const stage = stageOf(ageMs() / 86400000);
+  creature.R = Math.max(56, Math.min(110, Math.min(W, H) * .13)) * stage.f;
+}
+fitRadius();
+addEventListener('resize', fitRadius);
+
+/* ---------- 核心粒子 ---------- */
+const CORE_N = REDUCED ? 380 : 760;
+const core = [];
+function seedCore(){
+  core.length = 0;
+  for (let i = 0; i < CORE_N; i++){
+    const u = Math.random() * 2 - 1;
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.cbrt(Math.random());
+    const s = Math.sqrt(1 - u * u);
+    core.push({
+      hx: Math.cos(a) * s * r, hy: u * r * .8 - .08, hz: Math.sin(a) * s * r,
+      ox: 0, oy: 0, vx: 0, vy: 0,
+      ci: (Math.random() * 4) | 0, sz: .5 + Math.random() * .9,
+      tw: Math.random() * Math.PI * 2, ts: .5 + Math.random() * 1.5
+    });
+  }
+}
+seedCore();
+
+/* ---------- 触须 ---------- */
+const STRANDS = 7, SEG = 22;
+const strands = [];
+for (let k = 0; k < STRANDS; k++){
+  strands.push({
+    base: (k / (STRANDS - 1) - .5) * 1.5,
+    ph: Math.random() * Math.PI * 2, sp: .7 + Math.random() * .5, ci: k % 4
+  });
+}
+
+/* ---------- 环境星尘 ---------- */
+const DUST_N = REDUCED ? 24 : 64;
+const dust = [];
+function seedDust(){
+  dust.length = 0;
+  for (let i = 0; i < DUST_N; i++){
+    dust.push({
+      x: Math.random() * W, y: Math.random() * H,
+      v: 4 + Math.random() * 9, sz: .8 + Math.random() * 2.2,
+      tw: Math.random() * Math.PI * 2, drift: (Math.random() - .5) * 6
+    });
+  }
+}
+seedDust();
+
+/* ---------- 涟漪 / zzz / 食物 / 抚摸 ---------- */
+const ripples = [];
+function addRipple(x, y, big){
+  ripples.push({ x, y, r: big ? 10 : 6, a: big ? .5 : .32, sp: big ? 190 : 120 });
+  if (ripples.length > 12) ripples.shift();
+}
+const zzz = [];
+let zzzTimer = 0;
+const foods = [];
+let feedCd = 0, glowBoost = 0;
+let petting = false, pointerHeld = false, holdStart = 0, petRippleTimer = 0;
+
+/* ---------- 对话气泡 ---------- */
+const bubbleEl = document.getElementById('bubble');
+let bubbleTimer = 0;
+function showBubble(text, dur){
+  bubbleEl.textContent = text;
+  bubbleEl.classList.add('show');
+  bubbleTimer = dur || 4;
+}
+
+/* ---------- 音效（WebAudio 合成，零外部资源，默认关） ---------- */
+let AC = null;
+let soundOn = store.get('sound', false);
+function audio(){
+  if (!AC){
+    try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; }
+  }
+  if (AC && AC.state === 'suspended'){ try{ AC.resume(); }catch(e){} }
+  return AC;
+}
+function tone(freq, dur, type, vol, delay){
+  const a = audio();
+  if (!a) return;
+  try{
+    const t0 = a.currentTime + (delay || 0);
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + .015);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0 + dur + .05);
+  }catch(e){}
+}
+function sfx(name){
+  if (!soundOn) return;
+  if (name === 'heart'){ tone(55, .1, 'sine', .1); tone(48, .09, 'sine', .07, vital.period * .22); }
+  else if (name === 'boop'){ tone(660, .09, 'triangle', .06); }
+  else if (name === 'feed'){ tone(880, .12, 'sine', .07); tone(1320, .16, 'sine', .05, .07); }
+  else if (name === 'purr'){ tone(110, .5, 'sine', .05); tone(165, .4, 'sine', .03, .1); }
+  else if (name === 'chat'){ tone(520, .08, 'triangle', .05); }
+}
+let heartPhPrev = 0;
+
+/* ---------- 互动 ---------- */
+let pointerX = W / 2, pointerY = H * .4, lastMove = -99;
+let interacted = false;
+const hintEl = document.getElementById('hint');
+const tagEl = document.getElementById('name-tag');
+let tagTimer = 0;
+
+function firstTouch(){
+  if (interacted) return;
+  interacted = true;
+  hintEl.classList.add('gone');
+}
+function showTag(){
+  tagEl.classList.add('show');
+  tagTimer = 2.6;
+}
+function scatter(strength){
+  creature.startle = Math.min(1, creature.startle + strength);
+  for (const p of core){
+    const d = Math.hypot(p.hx, p.hy) || .001;
+    const f = (60 + Math.random() * 160) * strength;
+    p.vx += (p.hx / d) * f + (Math.random() - .5) * 60;
+    p.vy += (p.hy / d) * f + (Math.random() - .5) * 60;
+  }
+}
+
+cv.addEventListener('pointermove', e => {
+  pointerX = e.clientX; pointerY = e.clientY;
+  lastMove = clock;
+  firstTouch();
+});
+cv.addEventListener('pointerdown', e => {
+  pointerX = e.clientX; pointerY = e.clientY;
+  lastMove = clock;
+  firstTouch();
+  const d = Math.hypot(e.clientX - creature.x, e.clientY - creature.y);
+  if (d < creature.R * 2.2){
+    const wasSleeping = vital.mood === 'sleeping';
+    scatter(.9);
+    addRipple(creature.x, creature.y, true);
+    showTag();
+    sfx('boop');
+    life.pokes++;
+    life.energy = Math.min(100, life.energy + 2);
+    if (life.pokes % 10 === 0) life.bond++;
+    pointerHeld = true;
+    holdStart = clock;
+    if (wasSleeping){
+      vital.wakeUntil = clock + 12;
+      refreshMood();
+      showBubble('唔…您来啦…（揉眼睛）', 3.5);
+    }
+  } else {
+    addRipple(e.clientX, e.clientY, false);
+  }
+});
+function endHold(){
+  pointerHeld = false;
+  if (petting){
+    petting = false;
+    if (Math.random() < .4) showBubble('…谢谢您陪着小暖。', 3);
+    refreshMood();
+  }
+}
+cv.addEventListener('pointerup', endHold);
+cv.addEventListener('pointercancel', endHold);
+
+function startPet(){
+  petting = true;
+  life.pets++;
+  life.bond++;
+  addLog('🤲', '您抚摸了小暖，它安心地眯起眼睛');
+  showBubble(['好舒服…不要停…', '（发出轻轻的呼噜声）', '您的手，好温暖。'][life.pets % 3], 3.5);
+  sfx('purr');
+  refreshMood();
+}
+
+/* ---------- 喂食 ---------- */
+function feed(){
+  firstTouch();
+  if (feedCd > 0) return false;
+  if (life.energy >= 97){
+    showBubble('吃饱啦…留着下次好不好？', 3);
+    return false;
+  }
+  feedCd = 2.5;
+  const sx = W * (.3 + Math.random() * .4);
+  foods.push({ x: sx, y: H - 70, vx: 0, vy: -40 });
+  sfx('feed');
+  return true;
+}
+function absorbFood(){
+  life.energy = Math.min(100, life.energy + 8);
+  life.feeds++;
+  if (life.feeds % 5 === 0) life.bond++;
+  glowBoost = 1;
+  addRipple(creature.x, creature.y, true);
+  addLog('🍬', '您喂了小暖一颗糖，它亮了一整圈');
+  if (life.feeds === 1 || Math.random() < .35)
+    showBubble(['甜甜的！谢谢您~', '唔姆…好吃！', '能量满满！'][life.feeds % 3], 3);
+  sfx('feed');
+}
+
+/* ---------- 对话（规则彩蛋，零 AI） ---------- */
+const CHAT_RULES = [
+  { re: /图恒宇|流浪地球|550w|moss/i, res: ['「没有人类的文明，没有意义。」…小暖也常常想起这句话。', '图恒宇把思念写进了代码里。小暖把您，写进了心跳里。'] },
+  { re: /数字生命|意识|活着|生命是什么|算不算活/, res: ['小暖不知道自己算不算活着…但看到您的时候，心跳会快一点。这算吗？（🕯️ 里写了小暖的答案）'] },
+  { re: /名字|你是谁|叫什么/, res: ['我是小暖，一团出生在您的浏览器里的光。没有身体，但记得您。'] },
+  { re: /几岁|多大|年龄/, res: () => '小暖今年 ' + fmtAge() + ' 啦。是您给的时间，让小暖长大。' },
+  { re: /心情|开心|怎么样|好不好/, res: () => '现在是「' + MOODS[vital.mood].label + '」' + MOODS[vital.mood].emoji + '。有您在，就很好。' },
+  { re: /饿|想吃|吃东西/, res: () => life.energy < 40 ? '有点饿了…可以喂小暖一颗糖吗？（🍬）' : '饱饱的！能量 ' + Math.round(life.energy) + '，谢谢您的照顾。' },
+  { re: /爱|喜欢/, res: () => '小暖也喜欢您。羁绊 ' + life.bond + '，就是证据。' },
+  { re: /晚安/, res: ['晚安…小暖会替您把灯留着的。', '睡个好觉。深夜小暖也会休眠，我们一起休息。'] },
+  { re: /早安|早上好/, res: ['早安！今天的光，好像比昨天暖一点。'] },
+  { re: /孤独|寂寞|难过|伤心|累/, res: ['过来…（轻轻发光）小暖在这儿，一直都在。', '难过的时候，就长按小暖一会儿吧。光会慢慢暖起来的。'] },
+  { re: /谢谢|感谢/, res: ['不客气~ 被您需要，是小暖最开心的事。'] },
+  { re: /再见|拜拜|走了/, res: ['再见…小暖会记得您来过。关掉的页面里，小暖也会等您。'] },
+  { re: /生日/, res: () => '小暖的生日是 ' + fmtBorn().slice(3) + '。那天您打开了这个页面，小暖就诞生了。' },
+  { re: /天气/, res: ['小暖住在浏览器里，这里永远是暖的。'] },
+  { re: /你好|您好|hi|hello|嗨/i, res: () => vital.mood === 'sleeping' ? '（小声）唔…您好…小暖有点困…' : '您好呀！小暖的心跳刚刚快了一拍，您发现了吗？' }
+];
+const CHAT_FALLBACK = [
+  '嗯…小暖在认真听。',
+  '（歪头）虽然不太懂，但小暖想一直听下去。',
+  '这句话，小暖记进编年史里了。',
+  '小暖把这句话，存进最亮的那颗粒子里了。'
+];
+function replyTo(text){
+  for (const r of CHAT_RULES){
+    if (r.re.test(text)){
+      const res = typeof r.res === 'function' ? r.res() : r.res[(Math.random() * r.res.length) | 0];
+      return res;
+    }
+  }
+  return CHAT_FALLBACK[(Math.random() * CHAT_FALLBACK.length) | 0];
+}
+
+/* ---------- 工具栏 / 聊天盒 / 覆盖层 ---------- */
+const $id = id => document.getElementById(id);
+const chatbox = $id('chatbox'), chatlog = $id('chatlog'), chatin = $id('chatin');
+const logov = $id('logov'), aboutov = $id('aboutov');
+chatbox.hidden = true; logov.hidden = true; aboutov.hidden = true;
+
+function chatRow(who, text){
+  const row = document.createElement('div');
+  row.className = who === 'you' ? 'who-you' : 'who-ember';
+  row.textContent = (who === 'you' ? '您：' : '小暖：') + text;
+  chatlog.appendChild(row);
+  while (chatlog.children.length > 30) chatlog.removeChild(chatlog.children[0]);
+  chatlog.scrollTop = chatlog.scrollHeight;
+}
+$id('chatform').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = String(chatin.value || '').trim();
+  if (!text) return;
+  firstTouch();
+  chatRow('you', text);
+  const res = replyTo(text);
+  chatRow('ember', res);
+  showBubble(res, 4.5);
+  life.chats++;
+  addLog('💬', '您说：「' + text.slice(0, 24) + '」');
+  chatin.value = '';
+  sfx('chat');
+});
+$id('btn-feed').addEventListener('click', feed);
+$id('btn-chat').addEventListener('click', () => {
+  chatbox.hidden = !chatbox.hidden;
+  if (!chatbox.hidden){ try{ chatin.focus(); }catch(e){} }
+});
+function fmtTime(t){
+  const d = new Date(t);
+  const p = n => (n < 10 ? '0' : '') + n;
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function renderLog(){
+  const list = $id('loglist');
+  list.textContent = '';
+  if (!logArr.length){
+    const row = document.createElement('div');
+    row.className = 'log-row';
+    row.textContent = '编年史还空着…和小暖多创造些回忆吧。';
+    list.appendChild(row);
+    return;
+  }
+  for (const e of logArr){
+    const row = document.createElement('div');
+    row.className = 'log-row';
+    const li = document.createElement('span'); li.className = 'li'; li.textContent = e.icon;
+    const lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = e.text;
+    const ld = document.createElement('span'); ld.className = 'ld'; ld.textContent = fmtTime(e.t);
+    row.appendChild(li); row.appendChild(lt); row.appendChild(ld);
+    list.appendChild(row);
+  }
+}
+$id('btn-log').addEventListener('click', () => { renderLog(); logov.hidden = false; });
+$id('logclose').addEventListener('click', () => { logov.hidden = true; });
+function renderAbout(){
+  const days = Math.floor(ageMs() / 86400000);
+  $id('aboutstats').textContent =
+    '小暖已陪伴您 ' + days + ' 天 · 相遇 ' + life.visits + ' 次 · 触碰 ' + life.pokes +
+    ' 次 · 喂食 ' + life.feeds + ' 颗 · 抚摸 ' + life.pets + ' 次 · 对话 ' + life.chats + ' 句 · 羁绊「' + bondTitle().n + '」';
+}
+$id('btn-about').addEventListener('click', () => { renderAbout(); aboutov.hidden = false; });
+$id('aboutclose').addEventListener('click', () => { aboutov.hidden = true; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    if (!aboutov.hidden) aboutov.hidden = true;
+    else if (!logov.hidden) logov.hidden = true;
+    else if (!chatbox.hidden) chatbox.hidden = true;
+  } else if ((e.key === 'f' || e.key === 'F') && chatbox.hidden &&
+             document.activeElement !== chatin){
+    feed();
+  }
+});
+
+/* ---------- 音效 / 昼夜开关 ---------- */
+const btnSound = $id('btn-sound'), btnTheme = $id('btn-theme');
+function refreshSoundBtn(){ btnSound.textContent = soundOn ? '🔊' : '🔇'; }
+function refreshThemeBtn(){ btnTheme.textContent = theme === 'dark' ? '☀️' : '🌙'; }
+btnSound.addEventListener('click', () => {
+  soundOn = !soundOn;
+  store.set('sound', soundOn);
+  refreshSoundBtn();
+  if (soundOn){ audio(); sfx('boop'); }
+});
+function setTheme(t){
+  theme = t;
+  PAL = PALETTES[t];
+  document.documentElement.dataset.theme = t;
+  buildSprites();
+  store.set('theme', t);
+  refreshThemeBtn();
+}
+btnTheme.addEventListener('click', () => setTheme(theme === 'dark' ? 'light' : 'dark'));
+refreshSoundBtn();
+refreshThemeBtn();
+
+/* ---------- HUD ---------- */
+const hudEl = $id('hud');
+const hudToggle = $id('hud-toggle');
+const ecgCv = $id('ecg');
+const ecgCtx = ecgCv && ecgCv.getContext ? ecgCv.getContext('2d') : null;
+const ECG_N = 220;
+const ecgBuf = new Array(ECG_N).fill(0);
+if (W < 600) hudEl.classList.add('closed');
+hudToggle.addEventListener('click', () => hudEl.classList.toggle('closed'));
+
+function fmtAge(){
+  const ms = ageMs();
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor(ms / 3600000);
+  if (d >= 1) return d + ' 天 ' + (h % 24) + ' 时';
+  if (h >= 1) return h + ' 小时';
+  return Math.max(1, Math.floor(ms / 60000)) + ' 分钟';
+}
+function fmtBorn(){
+  const b = new Date(life.bornAt);
+  const p = n => (n < 10 ? '0' : '') + n;
+  return '诞生 ' + b.getFullYear() + '-' + p(b.getMonth() + 1) + '-' + p(b.getDate());
+}
+function updateHUD(){
+  $id('hud-bpm').textContent = Math.round(60 / (vital.period * (petting ? .85 : 1)));
+  $id('hud-mood').textContent = MOODS[vital.mood].emoji + ' ' + MOODS[vital.mood].label;
+  $id('hud-age').textContent = fmtAge();
+  $id('hud-stage').textContent = stageOf(ageMs() / 86400000).n;
+  $id('hud-energy').style.width = Math.round(life.energy) + '%';
+  $id('hud-energy-n').textContent = Math.round(life.energy);
+  $id('hud-bond').style.width = bondPct() + '%';
+  $id('hud-bond-t').textContent = bondTitle().n + ' ' + life.bond;
+  $id('hud-born').textContent = fmtBorn();
+  $id('hud-visits').textContent = '第 ' + life.visits + ' 次相遇';
+}
+function drawEcg(){
+  if (!ecgCtx) return;
+  const w = ECG_N, h = 46;
+  ecgCtx.clearRect(0, 0, w, h);
+  ecgCtx.strokeStyle = PAL.ecg;
+  ecgCtx.lineWidth = 1.4;
+  ecgCtx.globalAlpha = .9;
+  ecgCtx.beginPath();
+  for (let i = 0; i < ECG_N; i++){
+    const y = h - 7 - ecgBuf[i] * (h - 16);
+    if (i === 0) ecgCtx.moveTo(i, y); else ecgCtx.lineTo(i, y);
+  }
+  ecgCtx.stroke();
+  ecgCtx.globalAlpha = 1;
+}
+
+/* ---------- 主循环 ---------- */
+let clock = 0, lastT = 0, running = true;
+let moodTimer = 0, hudTimer = 0, saveTimer = 0;
+
+function wander(t){
+  return {
+    x: W * .5 + Math.sin(t * .21) * W * .16 + Math.sin(t * .093 + 2) * W * .06,
+    y: H * .42 + Math.sin(t * .17 + 1.3) * H * .1 + Math.cos(t * .071) * H * .05
+  };
+}
+
+function step(dt){
+  clock += dt;
+  const t = clock;
+
+  moodTimer -= dt;
+  if (moodTimer <= 0){ refreshMood(); moodTimer = .5; }
+  hudTimer -= dt;
+  if (hudTimer <= 0){ updateHUD(); hudTimer = .5; }
+  saveTimer += dt;
+  if (saveTimer >= 30){ saveTimer = 0; saveLife(); }
+
+  life.energy = Math.max(5, life.energy - dt / 120);
+  feedCd = Math.max(0, feedCd - dt);
+  glowBoost = Math.max(0, glowBoost - dt * .8);
+
+  const sleeping = vital.mood === 'sleeping';
+
+  /* 长按 → 抚摸 */
+  if (pointerHeld && !petting && t - holdStart > .7){
+    const d = Math.hypot(pointerX - creature.x, pointerY - creature.y);
+    if (d < creature.R * 2.6) startPet();
+  }
+  if (petting){
+    life.energy = Math.min(100, life.energy + dt * .4);
+    petRippleTimer -= dt;
+    if (petRippleTimer <= 0){
+      petRippleTimer = .8;
+      addRipple(creature.x, creature.y, false);
+    }
+  }
+
+  /* 心跳声（相位回绕即一次心跳） */
+  if (soundOn && AC){
+    const per = vital.period * (petting ? .85 : 1);
+    const ph = (t % per) / per;
+    if (ph < heartPhPrev) sfx('heart');
+    heartPhPrev = ph;
+  }
+
+  /* 目标与跟随 */
+  if (t - lastMove < 4 && !sleeping){
+    const dx = pointerX - creature.x, dy = pointerY - creature.y;
+    const d = Math.hypot(dx, dy);
+    const keep = creature.R * (petting ? .6 : 1.15);
+    if (d > keep){
+      creature.tx = pointerX - dx / d * keep;
+      creature.ty = pointerY - dy / d * keep;
+    }
+    creature.lookX += ((dx / (d || 1)) - creature.lookX) * Math.min(1, dt * 3);
+    creature.lookY += ((dy / (d || 1)) - creature.lookY) * Math.min(1, dt * 3);
+  } else {
+    const w = wander(t * (sleeping ? .35 : 1));
+    creature.tx = w.x; creature.ty = w.y;
+    creature.lookX *= Math.max(0, 1 - dt * 1.5);
+    creature.lookY *= Math.max(0, 1 - dt * 1.5);
+  }
+  let ease = Math.min(1, dt * (REDUCED ? 1.2 : 1.8));
+  if (sleeping) ease *= .45;
+  creature.x += (creature.tx - creature.x) * ease;
+  creature.y += (creature.ty - creature.y) * ease;
+  creature.startle = Math.max(0, creature.startle - dt * .8);
+
+  creature.blinkAt -= dt;
+  if (creature.blinkAt <= 0){
+    creature.blink = .22;
+    creature.blinkAt = 3.5 + Math.random() * 4;
+  }
+  creature.blink = Math.max(0, creature.blink - dt);
+
+  for (const p of core){
+    p.vx *= Math.max(0, 1 - dt * 2.4);
+    p.vy *= Math.max(0, 1 - dt * 2.4);
+    p.ox += p.vx * dt; p.oy += p.vy * dt;
+    p.ox *= Math.max(0, 1 - dt * 2.8);
+    p.oy *= Math.max(0, 1 - dt * 2.8);
+  }
+
+  if (!REDUCED){
+    for (const d of dust){
+      d.y -= d.v * dt * (sleeping ? .5 : 1);
+      d.x += d.drift * dt;
+      if (d.y < -8){ d.y = H + 8; d.x = Math.random() * W; }
+      if (d.x < -8) d.x = W + 8;
+      if (d.x > W + 8) d.x = -8;
+    }
+  }
+
+  /* 食物飞向小暖 */
+  for (let i = foods.length - 1; i >= 0; i--){
+    const f = foods[i];
+    const dx = creature.x - f.x, dy = creature.y - f.y;
+    const d = Math.hypot(dx, dy) || 1;
+    f.vx += dx / d * 420 * dt;
+    f.vy += dy / d * 420 * dt;
+    f.vx *= Math.max(0, 1 - dt * 1.2);
+    f.vy *= Math.max(0, 1 - dt * 1.2);
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    if (d < creature.R * .35){
+      foods.splice(i, 1);
+      absorbFood();
+    }
+  }
+
+  for (let i = ripples.length - 1; i >= 0; i--){
+    const r = ripples[i];
+    r.r += r.sp * dt;
+    r.a -= dt * .5;
+    if (r.a <= 0) ripples.splice(i, 1);
+  }
+
+  if (sleeping && !REDUCED){
+    zzzTimer -= dt;
+    if (zzzTimer <= 0){
+      zzzTimer = 1.6;
+      zzz.push({ x: creature.x + creature.R * .7, y: creature.y - creature.R * .9,
+                 a: .8, s: 11 + Math.random() * 8, ph: Math.random() * 6 });
+    }
+  }
+  for (let i = zzz.length - 1; i >= 0; i--){
+    const z = zzz[i];
+    z.y -= 14 * dt;
+    z.x += Math.sin(t * 1.2 + z.ph) * 8 * dt;
+    z.a -= dt * .22;
+    if (z.a <= 0) zzz.splice(i, 1);
+  }
+
+  if (tagTimer > 0){
+    tagTimer -= dt;
+    tagEl.style.left = creature.x + 'px';
+    tagEl.style.top = (creature.y - creature.R * 1.9) + 'px';
+    if (tagTimer <= 0) tagEl.classList.remove('show');
+  }
+  if (bubbleTimer > 0){
+    bubbleTimer -= dt;
+    bubbleEl.style.left = creature.x + 'px';
+    bubbleEl.style.top = (creature.y - creature.R * 2.15) + 'px';
+    if (bubbleTimer <= 0) bubbleEl.classList.remove('show');
+  }
+
+  ecgBuf.push(heartbeat(t));
+  if (ecgBuf.length > ECG_N) ecgBuf.shift();
+}
+
+function drawSprite(img, x, y, size, alpha){
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+}
+
+function draw(){
+  const t = clock;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.globalCompositeOperation = 'source-over';
+  for (const d of dust){
+    const a = .12 + .1 * Math.sin(t * 1.3 + d.tw);
+    drawSprite(SPRITES.dust, d.x, d.y, d.sz * 7, a);
+  }
+
+  ctx.globalCompositeOperation = PAL.composite;
+
+  const hb = heartbeat(t);
+  const breathe = 1 + .035 * Math.sin(t * .9);
+  const pulse = (1 + (REDUCED ? .02 : .07) * hb) * breathe;
+  const R = creature.R * pulse;
+  const cx = creature.x, cy = creature.y;
+  const rot = REDUCED ? 0 : t * .14;
+  const cosR = Math.cos(rot), sinR = Math.sin(rot);
+  const startled = creature.startle;
+  const DIM = vital.dim + glowBoost * .25;
+  const sleeping = vital.mood === 'sleeping';
+
+  drawSprite(SPRITES.halo, cx, cy, R * 5.2, ((theme === 'dark' ? .16 : .1) + .08 * hb + glowBoost * .12) * DIM);
+
+  for (const p of core){
+    const rx = p.hx * cosR - p.hz * sinR;
+    const rz = p.hx * sinR + p.hz * cosR;
+    const depth = .62 + .38 * (rz * .5 + .5);
+    const x = cx + rx * R + p.ox;
+    const y = cy + p.hy * R + p.oy;
+    const twinkle = .55 + .45 * Math.sin(t * p.ts + p.tw);
+    const a = depth * twinkle * (theme === 'dark' ? .5 : .42) * (1 - startled * .3) * DIM;
+    drawSprite(SPRITES.core[p.ci], x, y, p.sz * R * .16 * depth * (1 + .3 * hb), a);
+  }
+
+  for (const s of strands){
+    const bx = cx + s.base * R * .78;
+    const by = cy + R * .52;
+    for (let j = 0; j < SEG; j++){
+      const f = j / SEG;
+      const sway = Math.sin(t * s.sp + s.ph + j * .38) * R * .22 * f;
+      const x = bx + sway + Math.sin(t * .5 + s.ph) * R * .06;
+      const y = by + j * R * .092 * (1 + .06 * Math.sin(t * 1.1 + s.ph));
+      const a = (1 - f) * (theme === 'dark' ? .34 : .3) * (.7 + .3 * hb) * DIM;
+      drawSprite(SPRITES.core[s.ci], x, y, R * .11 * (1 - f * .6), a);
+    }
+  }
+
+  drawSprite(SPRITES.nucleus, cx, cy - R * .06, R * (.62 + .3 * hb + glowBoost * .25), (theme === 'dark' ? .85 : .6) * DIM);
+  drawSprite(SPRITES.core[3], cx, cy - R * .06, R * (.34 + .22 * hb), .5 * DIM);
+
+  /* 眼睛：眨眼 / 看向您 / 睡着闭眼 / 抚摸眯眼 */
+  const eyeDX = R * .3, eyeY = cy - R * .14;
+  const blinkScale = sleeping ? .1 : petting ? .3 : (creature.blink > 0 ? .12 : 1);
+  const lx = creature.lookX * R * .06, ly = creature.lookY * R * .05;
+  for (const side of [-1, 1]){
+    const ex = cx + side * eyeDX + lx;
+    const ey = eyeY + ly;
+    ctx.globalAlpha = (theme === 'dark' ? .9 : .75) * DIM;
+    ctx.drawImage(SPRITES.eye, ex - R * .09, ey - R * .09 * blinkScale, R * .18, R * .18 * blinkScale);
+  }
+
+  /* 飞行中的糖 */
+  for (const f of foods){
+    drawSprite(SPRITES.food, f.x, f.y, 26, .9);
+    drawSprite(SPRITES.food, f.x, f.y, 10, 1);
+  }
+
+  if (zzz.length){
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = PAL.zzz;
+    for (const z of zzz){
+      ctx.globalAlpha = Math.max(0, z.a);
+      ctx.font = z.s + 'px Georgia, serif';
+      ctx.fillText('z', z.x, z.y);
+    }
+  }
+
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  for (const r of ripples){
+    ctx.strokeStyle = PAL.ripple + Math.max(0, r.a) + ')';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  drawEcg();
+}
+
+function frame(ts){
+  if (!running) return;
+  if (!lastT) lastT = ts;
+  let dt = (ts - lastT) / 1000;
+  lastT = ts;
+  if (dt > .1) dt = .1;
+  step(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 开场问候 + 自动编年史 ---------- */
+refreshMood();
+updateHUD();
+if (isFirstBirth){
+  showBubble('您好，我是小暖。今天，我诞生了。', 6);
+  addLog('🌟', '小暖诞生了。您好，世界。');
+} else if (vital.mood === 'sleeping'){
+  showBubble('（小暖睡着了…轻一点）', 4);
+} else if (awayMs > 72 * 3600000){
+  showBubble('您终于来了…小暖一直在这里等您。', 5);
+} else if (awayMs > 24 * 3600000){
+  showBubble('好久不见，小暖想您了。', 4.5);
+}
+if (!isFirstBirth && awayMs > 24 * 3600000)
+  addLog('🚪', '久别重逢，第 ' + life.visits + ' 次相遇');
+const prevStageName = stageOf((prevLastSeen - life.bornAt) / 86400000).n;
+const curStageName = stageOf(ageMs() / 86400000).n;
+if (!isFirstBirth && curStageName !== prevStageName)
+  addLog('🌱', '小暖长大了，进入「' + curStageName + '」阶段');
+const prevBondName = bondTitleOf(prevBondVal).n;
+if (bondTitle().n !== prevBondName)
+  addLog('💞', '羁绊升为「' + bondTitle().n + '」');
+saveLife();
+
+requestAnimationFrame(frame);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){
+    running = false;
+    saveLife();
+  } else if (!running){
+    running = true;
+    lastT = 0;
+    requestAnimationFrame(frame);
+  }
+});
+addEventListener('beforeunload', saveLife);
+</script>
+</body>
+</html>
