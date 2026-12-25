@@ -81,6 +81,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hud.closed{opacity:0;transform:translateY(-8px);pointer-events:none}
 .hud-head{font-size:13px;letter-spacing:.2em;color:var(--ink);margin-bottom:8px}
 .hud-head span{font-size:9px;color:var(--ink-dim);letter-spacing:.3em;margin-left:6px}
+#hud-sky{font-size:10px;color:var(--warm);letter-spacing:.08em;margin-left:8px}
 #ecg{display:block;width:220px;height:46px;margin:0 auto 8px;border-radius:8px;background:rgba(0,0,0,.14)}
 [data-theme="light"] #ecg{background:rgba(120,60,20,.07)}
 .hud-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin-bottom:9px}
@@ -173,6 +174,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   margin:16px 0 6px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;
   font-size:12px;line-height:2;color:var(--ink-dim);
 }
+#worldnow{font-size:12px;color:var(--warm);letter-spacing:.06em;margin:0 0 10px;opacity:.85}
 .ov-close{
   display:block;margin:18px auto 0;border:1px solid var(--line);border-radius:999px;
   background:transparent;color:var(--ink);font-size:13px;padding:8px 30px;cursor:pointer;
@@ -252,7 +254,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lf-chip:hover{border-color:var(--warm);color:var(--warm)}
 .lf-chip.on{border-color:var(--warm);color:var(--warm);background:rgba(255,140,90,.12)}
 /* ---- 主题选择 ---- */
-#themepick{display:flex;flex-wrap:wrap;gap:7px}
+#themepick,#ambpick{display:flex;flex-wrap:wrap;gap:7px}
 .tp-chip{
   flex:1;min-width:88px;border:1px solid var(--line);border-radius:10px;background:transparent;
   color:var(--ink-dim);font-size:11.5px;padding:9px 8px;cursor:pointer;letter-spacing:.06em;
@@ -295,7 +297,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 </style>
 </head>
 <body>
-<canvas id="life" role="img" tabindex="0" aria-label="小暖：一团暖光粒子生命体。键盘 F 喂食、P 抚摸、C 对话、L 编年史、A 关于、T 主题、S 音效、H 体征、Esc 关闭。"></canvas>
+<canvas id="life" role="img" tabindex="0" aria-label="小暖：一团暖光粒子生命体。键盘 F 喂食、P 抚摸、C 对话、L 编年史、A 关于、T 主题、V 氛围、S 音效、H 体征、Esc 关闭。"></canvas>
 <header class="brand">
   <h1>数字<em>生命</em></h1>
   <p>Digital Life</p>
@@ -305,7 +307,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 <button id="hud-toggle" aria-label="生命体征面板" aria-keyshortcuts="H" aria-expanded="true" title="生命体征（H）">💓</button>
 <aside id="hud" class="hud" aria-label="生命体征">
-  <div class="hud-head">生命体征<span>VITALS</span></div>
+  <div class="hud-head">生命体征<span>VITALS</span><span id="hud-sky" title="天光时段"></span></div>
   <canvas id="ecg" width="220" height="46"></canvas>
   <div class="hud-grid">
     <div class="hud-cell"><b id="hud-bpm">35</b><i>心率 /min</i></div>
@@ -331,6 +333,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   <button id="btn-about" title="关于生命（A）" aria-label="关于生命" aria-keyshortcuts="A">🕯️</button>
   <button id="btn-sound" title="音效（S）" aria-label="音效开关" aria-keyshortcuts="S" aria-pressed="false">🔇</button>
   <button id="btn-theme" title="昼夜切换（T）" aria-label="昼夜切换" aria-keyshortcuts="T">☀️</button>
+  <button id="btn-amb" title="光影氛围（V）" aria-label="光影氛围开关" aria-keyshortcuts="V" aria-pressed="true">🌈</button>
 </nav>
 
 <div id="chatbox" hidden>
@@ -364,6 +367,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
       <p class="sig">—— 数字生命 · 小暖</p>
     </div>
     <div id="aboutstats"></div>
+    <div id="worldnow"></div>
     <div id="namebox">
       <div class="nb-label">🏷️ 小暖怎么称呼您？</div>
       <div id="namelock" class="nb-lock"></div>
@@ -377,6 +381,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
     <div id="achlist"></div>
     <div class="ach-head">🎨 主题氛围</div>
     <div id="themepick"></div>
+    <div class="ach-head">🌈 光影氛围</div>
+    <div id="ambpick"></div>
     <div class="ach-head">💾 记忆与分享</div>
     <div id="saveactions">
       <button id="btn-export" type="button">导出存档</button>
@@ -384,7 +390,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
       <button id="btn-share" type="button">分享卡 PNG</button>
     </div>
     <input id="importfile" type="file" accept="application/json,.json" hidden>
-    <div class="kb-help">⌨️ 快捷键：F 喂食 · P 抚摸 · B 玩具 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · Esc 关闭</div>
+    <div class="kb-help">⌨️ 快捷键：F 喂食 · P 抚摸 · B 玩具 · C 对话 · L 编年史 · A 关于 · T 主题 · V 氛围 · S 音效 · H 体征 · Esc 关闭</div>
     <button id="aboutclose" class="ov-close">回到它身边</button>
   </div>
 </div>
@@ -401,9 +407,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
    Part 6 — 记录与分享：存档导出导入 + 分享卡 + 编年史过滤 + 深海暖光主题
    Part 7 — 体验与性能：自适应 LOD + 手机触控 + 键盘无障碍/aria 播报 + 离线归来摘要
    Part 8 — 表情与自主：情绪脸孔 + 自主小心思 + 光球玩具 + 时光问候/生日
+   Part 9 — 光影氛围：时之天光 + 四季漂浮 + 夜空极光流星/白昼光尘 + 氛围开关
    零依赖单文件。后续部分在此骨架上累加。
    ============================================================ */
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
 
@@ -680,6 +687,55 @@ if (!PALETTES[theme]) theme = 'dark';
 let PAL = PALETTES[theme];
 document.documentElement.dataset.theme = theme;
 
+/* ---------- Part 9：光影氛围设置（总开关 + 天光/四季/夜空细分） ---------- */
+const amb = Object.assign({ on: true, sky: true, season: true, night: true }, store.get('amb', {}));
+for (const k of ['on', 'sky', 'season', 'night']) if (typeof amb[k] !== 'boolean') amb[k] = true;
+function saveAmb(){ store.set('amb', amb); }
+
+/* ---------- 时之天光（拂晓 5-8 / 白昼 8-17 / 黄昏 17-20 / 夜晚 20-5，边界 ±30 分钟平滑过渡） ---------- */
+let skyHour = () => { const d = new Date(now()); return d.getHours() + d.getMinutes() / 60; };
+function skyPhase(h){
+  if (h === undefined) h = skyHour();
+  if (h >= 5 && h < 8) return 'dawn';
+  if (h >= 8 && h < 17) return 'day';
+  if (h >= 17 && h < 20) return 'dusk';
+  return 'night';
+}
+const SKY_META = {
+  dawn:  { n: '拂晓', icon: '🌅', c: [255, 176, 142] },   /* 粉金 */
+  day:   { n: '白昼', icon: '☀️', c: [255, 238, 206] },   /* 明亮暖白 */
+  dusk:  { n: '黄昏', icon: '🌇', c: [232, 122, 158] },   /* 橙紫 */
+  night: { n: '夜晚', icon: '🌙', c: [64, 86, 158] }      /* 深蓝夜色 */
+};
+const SKY_BOUNDS = [[5, 'night', 'dawn'], [8, 'dawn', 'day'], [17, 'day', 'dusk'], [20, 'dusk', 'night']];
+function skyTint(){
+  const h = skyHour();
+  let key = skyPhase(h), a = key, b = key, f = 0;
+  for (const [bd, before, after] of SKY_BOUNDS){
+    let dh = h - bd;
+    if (dh > 12) dh -= 24;
+    if (dh < -12) dh += 24;
+    if (dh >= -.5 && dh < .5){ a = before; b = after; f = dh + .5; key = dh < 0 ? before : after; break; }
+  }
+  const ca = SKY_META[a].c, cb = SKY_META[b].c;
+  return {
+    phase: key, icon: SKY_META[key].icon, name: SKY_META[key].n,
+    c: ca.map((v, i) => Math.round(v + (cb[i] - v) * f))
+  };
+}
+/* 氛围层：只染背景顶部微光，不改小暖本体配色，三主题各自强度 */
+function drawSky(){
+  if (!amb.on || !amb.sky) return;
+  const s = skyTint();
+  const strength = theme === 'light' ? .1 : (theme === 'deep' ? .12 : .14);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgba(' + s.c[0] + ',' + s.c[1] + ',' + s.c[2] + ',' + strength + ')');
+  g.addColorStop(1, 'rgba(' + s.c[0] + ',' + s.c[1] + ',' + s.c[2] + ',0)');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
 /* ---------- 光点精灵 ---------- */
 const SPRITE_SIZE = 64;
 function hexToRgba(hex, a){
@@ -707,6 +763,7 @@ function buildSprites(){
     dust: makeGlow(PAL.dust),
     halo: makeGlow(PAL.halo),
     food: makeGlow(PAL.food),
+    gold: makeGlow('#ffd98c'),
     moodHalo: Object.fromEntries(Object.entries(MOOD_HALO).map(([m, c]) => [m, makeGlow(c)]))
   };
 }
@@ -797,6 +854,103 @@ function seedBubbles(){
   }
 }
 seedBubbles();
+
+/* ---------- 四季漂浮（Part 9：春樱 / 夏萤 / 秋叶 / 冬雪，按本地月份） ---------- */
+function seasonOf(m){
+  if (m === undefined) m = new Date(now()).getMonth() + 1;
+  if (m >= 3 && m <= 5) return 'spring';
+  if (m >= 6 && m <= 8) return 'summer';
+  if (m >= 9 && m <= 11) return 'autumn';
+  return 'winter';
+}
+const SEASON_META = {
+  spring: { n: '春·樱', icon: '🌸', c: '#ffb7c9' },
+  summer: { n: '夏·萤', icon: '✨', c: '#d8f28a' },
+  autumn: { n: '秋·叶', icon: '🍂', c: '#e8a34c' },
+  winter: { n: '冬·雪', icon: '❄️', c: '#dceafc' }
+};
+const SEASON_KIND = { spring: 'petal', summer: 'firefly', autumn: 'leaf', winter: 'snow' };
+const SEASON_N = REDUCED ? 0 : 16;
+const seasonParts = [];
+let seasonCur = seasonOf();
+let seasonSprite = null;
+let seasonTimer = 60;
+function makeSeasonSprite(kind, color){
+  const c = document.createElement('canvas');
+  c.width = c.height = SPRITE_SIZE;
+  const g = c.getContext('2d');
+  if (kind === 'petal'){
+    g.fillStyle = color;
+    g.globalAlpha = .5;
+    g.beginPath(); g.ellipse(32, 32, 20, 13, .6, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = .9;
+    g.beginPath(); g.ellipse(32, 32, 13, 8, .6, 0, Math.PI * 2); g.fill();
+  } else if (kind === 'leaf'){
+    g.fillStyle = color; g.globalAlpha = .9;
+    g.beginPath(); g.ellipse(32, 32, 15, 7, -.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(120,70,20,.6)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(20, 38); g.lineTo(44, 26); g.stroke();
+  } else if (kind === 'snow'){
+    g.strokeStyle = color; g.lineWidth = 2; g.globalAlpha = .9;
+    for (let i = 0; i < 6; i++){
+      const a = i * Math.PI / 3;
+      g.beginPath(); g.moveTo(32, 32);
+      g.lineTo(32 + Math.cos(a) * 14, 32 + Math.sin(a) * 14); g.stroke();
+    }
+    g.fillStyle = color;
+    g.beginPath(); g.arc(32, 32, 3, 0, Math.PI * 2); g.fill();
+  } else {
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+    grad.addColorStop(0, hexToRgba(color, 1));
+    grad.addColorStop(.35, hexToRgba(color, .5));
+    grad.addColorStop(1, hexToRgba(color, 0));
+    g.fillStyle = grad; g.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+  }
+  return c;
+}
+function seedSeason(){
+  seasonCur = seasonOf();
+  seasonSprite = makeSeasonSprite(SEASON_KIND[seasonCur], SEASON_META[seasonCur].c);
+  seasonParts.length = 0;
+  const vMul = seasonCur === 'winter' ? .6 : seasonCur === 'autumn' ? 1.3 : 1;
+  for (let i = 0; i < SEASON_N; i++){
+    seasonParts.push({
+      x: Math.random() * W, y: Math.random() * H,
+      v: (10 + Math.random() * 16) * vMul, sz: 10 + Math.random() * 12,
+      ph: Math.random() * Math.PI * 2, rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - .5) * 1.6, a: .25 + Math.random() * .3
+    });
+  }
+}
+seedSeason();
+
+/* ---------- 夜空极光与流星 / 白昼金色光尘与日晕（Part 9） ---------- */
+const AURORA = [
+  { c: [140, 220, 170], y: .10, amp: .028, sp: .26, ph: 0 },     /* 暖绿 */
+  { c: [190, 150, 230], y: .16, amp: .034, sp: .19, ph: 2.1 },   /* 暖紫 */
+  { c: [255, 190, 140], y: .22, amp: .022, sp: .33, ph: 4.4 }    /* 暖橙 */
+];
+let meteor = null;
+let meteorTimer = 40 + Math.random() * 50;
+function spawnMeteor(){
+  meteor = {
+    x: W * (.15 + Math.random() * .7), y: H * (.04 + Math.random() * .14),
+    vx: -(220 + Math.random() * 160), vy: 120 + Math.random() * 80, life: 1.2
+  };
+}
+const GOLD_N = REDUCED ? 0 : 10;
+const goldMotes = [];
+function seedGold(){
+  goldMotes.length = 0;
+  for (let i = 0; i < GOLD_N; i++){
+    goldMotes.push({
+      x: Math.random() * W, y: Math.random() * H,
+      v: 3 + Math.random() * 6, sz: 2 + Math.random() * 3,
+      tw: Math.random() * Math.PI * 2, drift: (Math.random() - .5) * 5
+    });
+  }
+}
+seedGold();
 
 /* ---------- 指针尾迹（划过水面的微光） ---------- */
 const wake = [];
@@ -1193,9 +1347,12 @@ function renderAbout(){
     ' 次 · 喂食 ' + life.feeds + ' 颗 · 抚摸 ' + life.pets + ' 次 · 对话 ' + life.chats + ' 句 · 羁绊「' + bondTitle().n + '」' +
     ' · 🔥 连续探望 ' + life.streak + ' 天（最长 ' + life.bestStreak + ' 天）' +
     (callName() ? ' · 小暖叫您「' + callName() + '」' : '');
+  const sm = SEASON_META[seasonOf()], skm = skyTint();
+  $id('worldnow').textContent = '小暖的世界现在是 · ' + sm.icon + ' ' + sm.n + ' · ' + skm.icon + ' ' + skm.name;
   renderNameBox();
   renderAchievements();
   renderThemePick();
+  renderAmbPick();
 }
 function renderNameBox(){
   const unlocked = nameUnlocked();
@@ -1250,7 +1407,8 @@ function renderThemePick(){
 function buildSaveData(){
   return {
     app: 'digital-life', version: VERSION, exportedAt: now(),
-    life: life, log: logArr, ach: achStore, theme: theme, sound: soundOn
+    life: life, log: logArr, ach: achStore, theme: theme, sound: soundOn,
+    amb: Object.assign({}, amb)
   };
 }
 function downloadBlob(blob, filename){
@@ -1290,6 +1448,11 @@ function applySaveData(o){
   store.set('ach', achStore);
   if (o.theme && PALETTES[o.theme]) setTheme(o.theme);
   if (typeof o.sound === 'boolean'){ soundOn = o.sound; store.set('sound', soundOn); refreshSoundBtn(); }
+  if (o.amb && typeof o.amb === 'object'){
+    for (const k of ['on', 'sky', 'season', 'night']) if (typeof o.amb[k] === 'boolean') amb[k] = o.amb[k];
+    saveAmb();
+    refreshAmbBtn();
+  }
   saveLife();
   fitRadius();
   refreshMood();
@@ -1405,6 +1568,7 @@ document.addEventListener('keydown', e => {
   const k = String(e.key || '').toLowerCase();
   if (k === 'f') feed();
   else if (k === 'b') toggleToy();
+  else if (k === 'v') toggleAmb();
   else if (k === 'p') petOnce();
   else if (k === 'c') toggleChat();
   else if (k === 'l') openLog();
@@ -1434,9 +1598,51 @@ function setTheme(t){
   announce('已切换到「' + tn + '」主题');
 }
 btnTheme.addEventListener('click', toggleTheme);
+
+/* ---------- 氛围开关（Part 9：🌈 总开关 + V 键 + 天光/四季/夜空细分） ---------- */
+const AMB_OPTS = [
+  { k: 'on',     n: '总开关',   icon: '🌈' },
+  { k: 'sky',    n: '时之天光', icon: '🌅' },
+  { k: 'season', n: '四季漂浮', icon: '🌸' },
+  { k: 'night',  n: '夜空与光尘', icon: '🌠' }
+];
+function refreshAmbBtn(){
+  const b = $id('btn-amb');
+  if (b){ b.setAttribute('aria-pressed', String(amb.on)); b.style.opacity = amb.on ? '' : '.5'; }
+}
+function toggleAmb(){
+  amb.on = !amb.on;
+  saveAmb();
+  refreshAmbBtn();
+  announce(amb.on ? '光影氛围已开启' : '光影氛围已关闭');
+  showToast('🌈', amb.on ? '光影氛围 · 开' : '光影氛围 · 关');
+  sfx('boop');
+  updateHUD();
+}
+function setAmbOpt(k, v){
+  if (!(k in amb)) return;
+  amb[k] = !!v;
+  saveAmb();
+  refreshAmbBtn();
+  updateHUD();
+}
+function renderAmbPick(){
+  const box = $id('ambpick');
+  box.textContent = '';
+  for (const o of AMB_OPTS){
+    const b = document.createElement('button');
+    b.className = 'tp-chip' + (amb[o.k] ? ' on' : '');
+    b.textContent = o.icon + ' ' + o.n + (amb[o.k] ? ' · 开' : ' · 关');
+    b.setAttribute('aria-pressed', String(amb[o.k]));
+    b.addEventListener('click', () => { setAmbOpt(o.k, !amb[o.k]); renderAmbPick(); });
+    box.appendChild(b);
+  }
+}
+$id('btn-amb').addEventListener('click', toggleAmb);
 refreshSoundBtn();
 refreshThemeBtn();
 refreshToyBtn();
+refreshAmbBtn();
 
 /* ---------- HUD ---------- */
 const hudEl = $id('hud');
@@ -1474,6 +1680,8 @@ function updateHUD(){
   $id('hud-born').textContent = fmtBorn();
   $id('hud-streak').textContent = life.streak > 0 ? '🔥 连续 ' + life.streak + ' 天' : '';
   $id('hud-visits').textContent = '第 ' + life.visits + ' 次相遇';
+  const sk = skyTint();
+  $id('hud-sky').textContent = (amb.on && amb.sky) ? sk.icon + ' ' + sk.name : '';
 }
 function drawEcg(){
   if (!ecgCtx) return;
@@ -1612,6 +1820,52 @@ function step(dt){
       b.y -= b.v * dt * (sleeping ? .45 : 1);
       b.x += Math.sin(t * .8 + b.ph) * b.wob * dt;
       if (b.y < -10){ b.y = H + 10; b.x = Math.random() * W; }
+    }
+    /* 四季漂浮：飘落/游走的季节粒子（Part 9） */
+    seasonTimer -= dt;
+    if (seasonTimer <= 0){ seasonTimer = 60; if (seasonOf() !== seasonCur) seedSeason(); }
+    if (amb.on && amb.season){
+      for (const p of seasonParts){
+        if (seasonCur === 'summer'){
+          p.x += Math.sin(t * .5 + p.ph) * 22 * dt;
+          p.y += Math.cos(t * .37 + p.ph * 1.7) * 16 * dt;
+        } else {
+          p.y += p.v * dt * (sleeping ? .6 : 1);
+          p.x += Math.sin(t * .7 + p.ph) * 14 * dt;
+          p.rot += p.vr * dt;
+          if (p.y > H + 14){ p.y = -14; p.x = Math.random() * W; }
+        }
+        if (p.x < -14) p.x = W + 14;
+        if (p.x > W + 14) p.x = -14;
+        if (p.y < -14) p.y = H + 14;
+        if (p.y > H + 14) p.y = -14;
+      }
+    }
+    /* 夜空流星 / 白昼金色光尘（Part 9） */
+    if (amb.on && amb.night){
+      const sph = skyPhase();
+      if (sph === 'night'){
+        if (meteor){
+          meteor.x += meteor.vx * dt;
+          meteor.y += meteor.vy * dt;
+          meteor.life -= dt;
+          if (meteor.life <= 0 || meteor.x < -60 || meteor.y > H + 60) meteor = null;
+        } else {
+          meteorTimer -= dt;
+          if (meteorTimer <= 0){ spawnMeteor(); meteorTimer = 40 + Math.random() * 50; }
+        }
+      } else {
+        meteor = null;
+        if (sph === 'day'){
+          for (const g of goldMotes){
+            g.y -= g.v * dt * (sleeping ? .5 : 1);
+            g.x += g.drift * dt;
+            if (g.y < -8){ g.y = H + 8; g.x = Math.random() * W; }
+            if (g.x < -8) g.x = W + 8;
+            if (g.x > W + 8) g.x = -8;
+          }
+        }
+      }
     }
   }
   for (let i = wake.length - 1; i >= 0; i--){
@@ -1782,6 +2036,46 @@ function draw(){
   ctx.clearRect(0, 0, W, H);
 
   ctx.globalCompositeOperation = 'source-over';
+  /* 时之天光氛围层（Part 9：只染背景，不改本体） */
+  drawSky();
+  /* 夜空极光绸带 + 流星 / 白昼日晕 + 金色光尘（Part 9：低性能档跳过） */
+  if (amb.on && amb.night && !REDUCED && perf.level < 2){
+    const sph = skyPhase();
+    if (sph === 'night'){
+      ctx.globalCompositeOperation = theme === 'light' ? 'source-over' : 'lighter';
+      const nBand = perf.level >= 1 ? 2 : AURORA.length;
+      for (let ai = 0; ai < nBand; ai++){
+        const a = AURORA[ai];
+        ctx.strokeStyle = 'rgba(' + a.c[0] + ',' + a.c[1] + ',' + a.c[2] + ',' + (theme === 'light' ? .05 : .07) + ')';
+        ctx.lineWidth = H * .045;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let x = -20; x <= W + 20; x += 40){
+          const y = H * a.y + Math.sin(x * .004 + t * a.sp + a.ph) * H * a.amp
+                  + Math.sin(x * .0013 + t * .11 + a.ph) * H * .02;
+          if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      if (meteor){
+        const ma = Math.max(0, Math.min(1, meteor.life / 1.2));
+        const tx = meteor.x - meteor.vx * .22, ty = meteor.y - meteor.vy * .22;
+        const mg = ctx.createLinearGradient(meteor.x, meteor.y, tx, ty);
+        mg.addColorStop(0, 'rgba(255,240,210,' + (.85 * ma) + ')');
+        mg.addColorStop(1, 'rgba(255,240,210,0)');
+        ctx.strokeStyle = mg;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(meteor.x, meteor.y); ctx.lineTo(tx, ty); ctx.stroke();
+        drawSprite(SPRITES.nucleus, meteor.x, meteor.y, 14, ma);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    } else if (sph === 'day'){
+      drawSprite(SPRITES.halo, W * .9, H * .1, 240, (theme === 'light' ? .12 : .09) + .025 * Math.sin(t * .5));
+      for (const g of goldMotes){
+        drawSprite(SPRITES.gold, g.x, g.y, g.sz * 6, .14 + .12 * Math.sin(t * 1.1 + g.tw));
+      }
+    }
+  }
   const dustStep = perf.level >= 1 ? 2 : 1;
   for (let di = 0; di < dust.length; di += dustStep){
     const d = dust[di];
@@ -1802,6 +2096,22 @@ function draw(){
       ctx.beginPath();
       ctx.arc(b.x - b.r * .32, b.y - b.r * .32, b.r * .28, 0, Math.PI * 2);
       ctx.fill();
+    }
+  }
+  /* 四季漂浮：预渲染精灵，低性能档跳绘（Part 9） */
+  if (amb.on && amb.season && !REDUCED && perf.level < 2 && seasonSprite){
+    const sStep = perf.level >= 1 ? 2 : 1;
+    for (let si = 0; si < seasonParts.length; si += sStep){
+      const p = seasonParts[si];
+      const a = seasonCur === 'summer'
+        ? p.a * (.25 + .75 * Math.max(0, Math.sin(t * 1.3 + p.ph)))
+        : p.a;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (seasonCur === 'spring' || seasonCur === 'autumn') ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, Math.min(1, a));
+      ctx.drawImage(seasonSprite, -p.sz / 2, -p.sz / 2, p.sz, p.sz);
+      ctx.restore();
     }
   }
   ctx.globalAlpha = 1;

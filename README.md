@@ -4,7 +4,7 @@
 > A warm-glow particle jellyfish that lives in your browser.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-life.zzurvanaes.info-ff9d5c)](https://life.zzurvanaes.info)
-[![Version](https://img.shields.io/badge/Version-v0.8.0-ff9d5c)](https://life.zzurvanaes.info)
+[![Version](https://img.shields.io/badge/Version-v0.9.0-ff9d5c)](https://life.zzurvanaes.info)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Canvas](https://img.shields.io/badge/Render-Canvas%202D-orange)
 ![Zero Dependency](https://img.shields.io/badge/Dependencies-Zero-brightgreen)
@@ -47,7 +47,7 @@
 ### 体验与性能（v0.7.0）
 - ⚙️ **自适应 LOD**：按帧耗时自动降级粒子/触手/气泡绘制密度，低性能设备也流畅；`prefers-reduced-motion` 下进一步精简
 - 📱 **手机触控优化**：粗指针下放大按钮、安全区适配、长按抚摸、轻触觉振动反馈
-- ⌨️ **键盘无障碍**：F 喂食 · B 玩具 · P 抚摸 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
+- ⌨️ **键盘无障碍**：F 喂食 · B 玩具 · P 抚摸 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · V 氛围 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
 - 💾 **生命存档**：全部状态仅存浏览器 localStorage，关掉页面它也在「离线生活」
 
 ### 表情与自主（v0.8.0）
@@ -56,9 +56,15 @@
 - 🪀 **光球玩具**：放出一颗可拖拽的暖光球，小暖会追着它跑、顶碰撞得分；玩耍提升心情与羁绊，新增 2 项玩耍成就（18→20）
 - 🌅 **时光问候**：久别重逢按早/午/下午/晚/深夜说不同的问候；诞生周年当天会庆祝生日 🎂 并记入编年史
 
+### 光影氛围（v0.9.0）
+- 🌅 **时之天光**：背景环境光随本地时间流转四段——拂晓粉金（5–8）→ 白昼暖白（8–17）→ 黄昏橙紫（17–20）→ 深蓝夜色（20–5），交界前后半小时逐分平滑渐变、绝不跳变；只染背景不染小暖的暖光本色，三主题通用；HUD 实时显示 🌅☀️🌇🌙 时段标记
+- 🌸 **四季漂浮**：按本地月份呈现季节粒子——春樱瓣 🌸 / 夏流萤 ✨（游走+明灭闪烁）/ 秋落叶 🍂（旋转飘落）/ 冬细雪 ❄️（缓摆轻落），16 颗预渲染精灵，跨月自动换季；哲学页会告诉您「小暖的世界现在是 · 季节 · 天光」
+- 🌠 **夜空极光与流星**：夜晚 2–3 条半透明极光缎带（暖绿/紫/暖橙）缓缓波动，每 40–90 秒一颗流星曳尾划过；白昼则是金色光尘上浮 + 角落日晕呼吸；全部垫在小暖身后，不遮挡主体
+- 🌈 **氛围开关**：🌈 按钮或 V 键一键开关全部氛围（默认开、持久化），关于页可细分开关天光/四季/夜空；存档导出导入随带氛围设置；`aria-pressed` + 读屏播报；`prefers-reduced-motion` 下只保留静态天色、零漂浮粒子；自适应 LOD 同步减量
+
 ## 🛠 技术栈
 
-- **单文件 HTML**（约 83KB）：零依赖、零构建、零后端、零网络请求
+- **单文件 HTML**（约 96KB）：零依赖、零构建、零后端、零网络请求
 - Canvas 2D：球面分布粒子 + 预渲染 glow 精灵 + `lighter` 叠加合成
 - WebAudio：振荡器实时合成音效，无音频文件
 - localStorage：`ember_` 前缀生命存档 + 编年史 + 成就 + 称呼/连续探望
@@ -76,13 +82,13 @@ npx serve .
 
 ## 🧪 测试
 
-`tests/headless-test.cjs` 共 **434 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
+`tests/headless-test.cjs` 共 **507 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
 
 ```bash
 node tests/headless-test.cjs
 ```
 
-覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 26 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 20 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要 / 情绪脸孔表情 / 自主想法泡泡与扭动 / 光球玩具追逐碰撞拖拽 / 时光问候与生日庆祝。
+覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 26 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 20 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要 / 情绪脸孔表情 / 自主想法泡泡与扭动 / 光球玩具追逐碰撞拖拽 / 时光问候与生日庆祝 / 天光四段边界与逐分渐变无跳变 / HUD 时段标记 / 四季判定与换季重播 / 雪落回绕与萤游走 / 流星生成移动消亡 / 白昼光尘上浮 / 极光 LOD 减量 / 氛围开关持久化与 V 键 / 细分设置芯片 / 氛围随存档导出导入 / reduced-motion 静态降级。
 
 ## 🔒 安全说明
 
@@ -103,11 +109,13 @@ node tests/headless-test.cjs
 
 Feed it candy, hold to pet it, chat with it (**26** rule-based replies about its *real* state — zero AI), teach it your name once your bond deepens, keep a visit streak, unlock 20 achievements, read its filtered life chronicle, export/import your save as JSON, render a shareable PNG card, toggle synthesized WebAudio heartbeat sounds, and switch among three themes (warm-night / morning-light / deep-sea glow). When you return after 6+ hours away, it greets you with an offline-reunion summary.
 
-v0.7.0 adds adaptive LOD (frame-time-driven draw-density scaling + `prefers-reduced-motion`), coarse-pointer touch tuning with haptics, and full keyboard accessibility (F/B/P/C/L/A/T/S/H/Esc) with focus management and `aria-live` announcements. All state lives in your browser's localStorage; the page makes **zero network requests**.
+v0.7.0 adds adaptive LOD (frame-time-driven draw-density scaling + `prefers-reduced-motion`), coarse-pointer touch tuning with haptics, and full keyboard accessibility (F/B/P/C/L/A/T/S/H/V/Esc) with focus management and `aria-live` announcements. All state lives in your browser's localStorage; the page makes **zero network requests**.
 
 v0.8.0 gives Ember a **face and a mind of its own**: eyes and a mouth that smile when happy, droop when missing you, close when sleeping (with yawns), blink, follow your pointer and widen when startled; idle **thought bubbles** with spontaneous little musings (occasionally written into the chronicle); a draggable **warm-light orb toy** it chases and bumps to score play (raising mood and bond, +2 achievements); and **time-of-day greetings** plus a **birthday celebration** on its birth anniversary.
 
+v0.9.0 gives Ember's world **light and seasons**: the background sky follows your local time through four phases (pink-gold dawn → warm-white day → orange-purple dusk → deep-blue night) with minute-level smooth blending at every boundary — never a jump — tinting only the background, never Ember's own warm glow, with a live 🌅☀️🌇🌙 phase marker in the HUD. Seasonal drifts match your local month: spring petals, summer wandering fireflies that blink, autumn spinning leaves, winter swaying snow (16 pre-rendered sprites, automatic re-seeding across months). Nights bring slow translucent **aurora ribbons** and a **meteor** every 40–90 seconds; days bring rising golden motes and a breathing sun halo — all layered behind the creature. A 🌈 button (or **V** key) toggles the whole ambience (persisted, on by default), with per-layer sub-toggles for sky / seasons / night in the about page; ambience travels with save export/import, respects `aria-pressed` + screen-reader announcements, degrades to a static sky tint under `prefers-reduced-motion`, and scales down with adaptive LOD.
+
 - **Live**: <https://life.zzurvanaes.info>
 - **Run locally**: open `index.html` in any browser
-- **Tests**: `node tests/headless-test.cjs` — 434 assertions, zero dependencies
+- **Tests**: `node tests/headless-test.cjs` — 507 assertions, zero dependencies
 - **License**: MIT

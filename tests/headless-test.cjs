@@ -132,7 +132,7 @@ function tap(x, y) { downs[0]({ clientX: x, clientY: y }); ups[0](); }
 ok(A.els['bubble'].classList.contains('show'), 'bubble shown at birth');
 
 /* --- 回归（Part 1+2） --- */
-ok(R('VERSION') === '0.8.0', 'version 0.8.0');
+ok(R('VERSION') === '0.9.0', 'version 0.9.0');
 ok(R('core.length') === 760, 'core 760');
 ok(R('dust.length') === 64, 'dust 64');
 ok(R('strands.length') === 7, 'strands 7');
@@ -653,7 +653,7 @@ const P = boot({});
 ok(!P.err, 'P: boots' + (P.err ? ' -> ' + P.err.message : ''));
 const PR = P.R;
 const sd = PR('buildSaveData()');
-ok(sd.app === 'digital-life' && sd.version === '0.8.0', 'J: save app/version');
+ok(sd.app === 'digital-life' && sd.version === '0.9.0', 'J: save app/version');
 ok(sd.life && Array.isArray(sd.log) && sd.ach && typeof sd.theme === 'string' && typeof sd.sound === 'boolean', 'J: save shape');
 ok(PR('validateSaveData(buildSaveData())') === true, 'J: validate own save');
 ok(PR('validateSaveData(null)') === false, 'J: validate null');
@@ -974,6 +974,205 @@ ok(String(BD8.els['bubble'].textContent).includes('生日'), 'L: birthday greeti
 ok(BD8.R('logArr.some(e=>e.icon==="🎂")'), 'L: birthday logged');
 const NB8 = boot({});
 ok(NB8.R('isBirthday()') === false, 'L: fresh birth not birthday');
+
+/* ================= Phase M：第六轮 v0.9.0 光影氛围 ================= */
+const M9 = boot({});
+ok(!M9.err, 'M: v0.9.0 boots' + (M9.err ? ' -> ' + M9.err.message : ''));
+const MR = M9.R;
+ok(MR('typeof skyPhase') === 'function' && MR('typeof skyTint') === 'function' && MR('typeof drawSky') === 'function', 'M: sky fns');
+ok(MR('amb.on') === true && MR('amb.sky') === true && MR('amb.season') === true && MR('amb.night') === true, 'M: amb defaults on');
+ok(MR('skyPhase(6)') === 'dawn' && MR('skyPhase(12)') === 'day' && MR('skyPhase(18)') === 'dusk' && MR('skyPhase(22)') === 'night' && MR('skyPhase(2)') === 'night', 'M: four phases');
+ok(MR('skyPhase(5)') === 'dawn' && MR('skyPhase(8)') === 'day' && MR('skyPhase(17)') === 'dusk' && MR('skyPhase(20)') === 'night', 'M: phase boundaries');
+ok(MR('skyTint().phase') === 'day', 'M: 14h is day');
+ok(JSON.stringify(MR('skyTint().c')) === JSON.stringify(MR('SKY_META.day.c')), 'M: midday pure color');
+/* 边界 ±30 分钟按分钟插值：7.75 → dawn→day f=.25 */
+MR('skyHour = () => 7.75');
+ok(MR('skyTint().phase') === 'dawn', 'M: 7.75 still dawn');
+ok(MR('skyTint().c[1]') === 192 && MR('skyTint().c[2]') === 158, 'M: 7.75 blend .25');
+MR('skyHour = () => 8.25');
+ok(MR('skyTint().phase') === 'day' && MR('skyTint().c[1]') === 223, 'M: 8.25 blend .75');
+/* 跨午夜环绕边界 5：4.75 → night→dawn f=.25 */
+MR('skyHour = () => 4.75');
+ok(MR('skyTint().phase') === 'night' && MR('skyTint().c[0]') === 112, 'M: wrap boundary blend');
+/* 整点不跳变：7.999 vs 8.001 颜色连续 */
+MR('skyHour = () => 7.999');
+const cBefore = MR('skyTint().c');
+MR('skyHour = () => 8.001');
+const cAfter = MR('skyTint().c');
+ok(Math.abs(cBefore[1] - cAfter[1]) < 3 && Math.abs(cBefore[2] - cAfter[2]) < 3, 'M: no jump at 8:00');
+MR('skyHour = () => 14');
+/* HUD 时段标记 */
+M9.frames(35);
+ok(String(M9.els['hud-sky'].textContent).includes('白昼') && String(M9.els['hud-sky'].textContent).includes('☀️'), 'M: HUD sky marker');
+MR('amb.sky = false');
+M9.frames(35);
+ok(M9.els['hud-sky'].textContent === '', 'M: sky off clears marker');
+MR('amb.sky = true');
+/* 持久化 + 非法值守卫 */
+MR('saveAmb()');
+ok(M9.storage.has('ember_amb'), 'M: amb persisted');
+const AMB9 = boot({ ember_amb: JSON.stringify({ on: false, sky: true, season: false, night: true }) });
+ok(!AMB9.err && AMB9.R('amb.on') === false && AMB9.R('amb.season') === false, 'M: amb restored from store');
+const AMB9B = boot({ ember_amb: JSON.stringify({ on: 'x', sky: 3 }) });
+ok(AMB9B.R('amb.on') === true && AMB9B.R('amb.sky') === true, 'M: invalid amb sanitized');
+/* REDUCED：静态天光保留，氛围层不崩 */
+const AMB9R = boot({}, { reduced: true });
+ok(!AMB9R.err, 'M: reduced boots');
+let mfe = null;
+try { AMB9R.frames(30); } catch (e) { mfe = e; }
+ok(!mfe, 'M: reduced frames' + (mfe ? ' -> ' + mfe.message : ''));
+ok(AMB9R.R('skyTint().phase') === 'day', 'M: reduced keeps static sky');
+
+/* --- ② 四季漂浮 --- */
+ok(MR('typeof seasonOf') === 'function' && MR('typeof seedSeason') === 'function' && MR('typeof makeSeasonSprite') === 'function', 'M: season fns');
+ok(MR('seasonOf(4)') === 'spring' && MR('seasonOf(7)') === 'summer' && MR('seasonOf(10)') === 'autumn' && MR('seasonOf(12)') === 'winter' && MR('seasonOf(1)') === 'winter', 'M: season by month');
+ok(MR('seasonOf()') === 'winter' && MR('seasonCur') === 'winter', 'M: december is winter');
+ok(MR('SEASON_N') === 16 && MR('seasonParts.length') === 16, 'M: 16 season particles');
+ok(MR('seasonSprite') !== null, 'M: season sprite built');
+/* 雪花缓降 + 底部回绕 */
+MR('seasonParts[0].y = 400; seasonParts[0].x = 640');
+const sy0 = MR('seasonParts[0].y');
+M9.frames(10);
+ok(MR('seasonParts[0].y') > sy0, 'M: snow falls');
+MR('seasonParts[0].y = 815');
+M9.frames(2);
+ok(MR('seasonParts[0].y') < 0, 'M: snow wraps to top');
+/* 细分开关关闭 → 冻结 */
+MR('amb.season = false');
+const syF = MR('seasonParts[1].y');
+M9.frames(10);
+ok(MR('seasonParts[1].y') === syF, 'M: season off freezes');
+MR('amb.season = true');
+/* REDUCED → 无漂浮物 */
+ok(AMB9R.R('SEASON_N') === 0 && AMB9R.R('seasonParts.length') === 0, 'M: reduced no season particles');
+/* LOD2 跳绘不崩 */
+MR('perf.level = 2');
+let sfe = null;
+try { M9.frames(10); } catch (e) { sfe = e; }
+ok(!sfe, 'M: LOD2 season frames' + (sfe ? ' -> ' + sfe.message : ''));
+MR('perf.level = 0');
+/* 季节变换自动重播种（独立实例覆写 seasonOf） */
+const S9 = boot({});
+ok(!S9.err, 'M: season instance boots' + (S9.err ? ' -> ' + S9.err.message : ''));
+S9.R('seasonOf = () => "summer"');
+S9.R('seasonTimer = 0.01');
+S9.frames(2);
+ok(S9.R('seasonCur') === 'summer', 'M: season reseed on change');
+/* 萤火虫游走不坠落 */
+S9.R('seasonParts[0].x = 640; seasonParts[0].y = 400');
+S9.frames(30);
+ok(Math.abs(S9.R('seasonParts[0].y') - 400) < 30, 'M: firefly wanders not falls');
+/* 春樱 / 秋叶精灵类型 */
+S9.R('seasonOf = () => "spring"');
+S9.R('seedSeason()');
+ok(S9.R('seasonCur') === 'spring' && S9.R('SEASON_KIND[seasonCur]') === 'petal', 'M: spring petal');
+S9.R('seasonOf = () => "autumn"');
+S9.R('seedSeason()');
+ok(S9.R('SEASON_KIND[seasonCur]') === 'leaf', 'M: autumn leaf');
+/* 哲学页 worldnow：季节 + 天光 */
+M9.listeners['btn-about:click'][0]();
+ok(String(M9.els['worldnow'].textContent).includes('冬·雪'), 'M: worldnow season');
+ok(String(M9.els['worldnow'].textContent).includes('白昼'), 'M: worldnow sky');
+
+/* --- ③ 夜空极光与流星 / 白昼光尘日晕 --- */
+ok(MR('AURORA.length') === 3 && MR('typeof spawnMeteor') === 'function', 'M: aurora bands + meteor fn');
+ok(MR('GOLD_N') === 10 && MR('goldMotes.length') === 10, 'M: 10 gold motes');
+ok(MR('SPRITES.gold') != null, 'M: gold sprite');
+ok(MR('meteor') === null, 'M: no meteor at day');
+/* 金色光尘缓升 + 顶部回绕 */
+MR('goldMotes[0].y = 400; goldMotes[0].x = 640');
+const gy0 = MR('goldMotes[0].y');
+M9.frames(10);
+ok(MR('goldMotes[0].y') < gy0, 'M: gold rises');
+MR('goldMotes[0].y = -9');
+M9.frames(2);
+ok(MR('goldMotes[0].y') > 400, 'M: gold wraps to bottom');
+/* 夜晚：流星定时触发 → 左移 → 到期消失 */
+const N9 = boot({});
+ok(!N9.err, 'M: night instance boots' + (N9.err ? ' -> ' + N9.err.message : ''));
+N9.R('skyHour = () => 22');
+N9.R('meteorTimer = 0.01');
+N9.frames(2);
+ok(N9.R('meteor') !== null, 'M: meteor spawned at night');
+const mx0 = N9.R('meteor.x');
+N9.frames(5);
+ok(N9.R('meteor') === null || N9.R('meteor.x') < mx0, 'M: meteor moves left');
+N9.frames(90);
+ok(N9.R('meteor') === null, 'M: meteor expired');
+ok(N9.R('meteorTimer') > 30, 'M: meteor timer reset 40-90');
+/* 回到白昼清除流星 */
+N9.R('spawnMeteor()');
+N9.R('skyHour = () => 14');
+N9.frames(2);
+ok(N9.R('meteor') === null, 'M: day clears meteor');
+/* 细分开关关闭 → 不触发 */
+N9.R('skyHour = () => 22');
+N9.R('amb.night = false');
+N9.R('meteorTimer = 0.01');
+N9.frames(10);
+ok(N9.R('meteor') === null, 'M: night off no meteor');
+N9.R('amb.night = true');
+/* REDUCED：无光尘无流星 */
+ok(AMB9R.R('GOLD_N') === 0 && AMB9R.R('goldMotes.length') === 0, 'M: reduced no gold');
+AMB9R.R('skyHour = () => 22');
+AMB9R.R('meteorTimer = 0.01');
+AMB9R.frames(10);
+ok(AMB9R.R('meteor') === null, 'M: reduced no meteor');
+/* 夜晚极光渲染不崩（含 LOD1 减带） */
+N9.R('perf.level = 1');
+let nfe = null;
+try { N9.frames(20); } catch (e) { nfe = e; }
+ok(!nfe, 'M: aurora LOD1 frames' + (nfe ? ' -> ' + nfe.message : ''));
+N9.R('perf.level = 0');
+
+/* --- ④ 氛围开关与无障碍 --- */
+ok(MR('typeof toggleAmb') === 'function' && MR('typeof renderAmbPick') === 'function' && MR('typeof setAmbOpt') === 'function', 'M: amb fns');
+ok(M9.els['btn-amb'].getAttribute('aria-pressed') === 'true', 'M: amb btn pressed true');
+/* 按钮切换 + 持久化 + 播报 */
+M9.listeners['btn-amb:click'][0]();
+ok(MR('amb.on') === false, 'M: click toggles off');
+ok(M9.els['btn-amb'].getAttribute('aria-pressed') === 'false', 'M: aria-pressed false');
+ok(String(M9.els['sr-live'].textContent).includes('关闭'), 'M: amb announce off');
+ok(JSON.parse(M9.storage.get('ember_amb')).on === false, 'M: amb off persisted');
+M9.frames(35);
+ok(M9.els['hud-sky'].textContent === '', 'M: master off clears HUD sky');
+/* V 键（先 Esc 关掉 ② 打开的关于页） */
+const kd9 = M9.docListeners['keydown'][0];
+kd9({ key: 'Escape' });
+kd9({ key: 'v' });
+ok(MR('amb.on') === true, 'M: V key toggles on');
+ok(String(M9.els['sr-live'].textContent).includes('开启'), 'M: amb announce on');
+/* 细分设置 chips（最后一个 anon click = 夜空与光尘 chip） */
+M9.listeners['btn-about:click'][0]();
+ok(M9.els['ambpick'].children.length === 4, 'M: 4 amb chips');
+ok(String(M9.els['ambpick'].children[1].textContent).includes('时之天光'), 'M: sky chip label');
+const anonClicks = M9.listeners['anon:click'];
+anonClicks[anonClicks.length - 1]();
+ok(MR('amb.night') === false, 'M: chip click toggles night');
+ok(JSON.parse(M9.storage.get('ember_amb')).night === false, 'M: chip persisted');
+MR('setAmbOpt("night", true)');
+/* 导出含 amb / 导入还原 */
+const sd9 = MR('buildSaveData()');
+ok(sd9.amb && sd9.amb.on === true && sd9.amb.sky === true, 'M: save includes amb');
+MR('amb.on = false; amb.season = false');
+const restore9 = { app: 'digital-life', version: '0.9.0', exportedAt: FIXED,
+  life: { bond: 3, energy: 70 }, log: [], ach: {}, theme: 'dark', sound: false,
+  amb: { on: true, sky: true, season: true, night: false } };
+ok(MR('applySaveData(' + JSON.stringify(restore9) + ')') === true, 'M: apply with amb ok');
+ok(MR('amb.on') === true && MR('amb.season') === true && MR('amb.night') === false, 'M: amb restored from save');
+ok(M9.els['btn-amb'].getAttribute('aria-pressed') === 'true', 'M: btn refreshed after import');
+/* 非法 amb 值忽略 */
+MR('amb.night = true');
+const bad9 = { app: 'digital-life', version: '0.9.0', exportedAt: FIXED,
+  life: { bond: 3, energy: 70 }, log: [], amb: { on: 'x', night: 5 } };
+MR('applySaveData(' + JSON.stringify(bad9) + ')');
+ok(MR('amb.on') === true && MR('amb.night') === true, 'M: invalid amb ignored');
+/* REDUCED 默认氛围开（仅静态天光） */
+ok(AMB9R.R('amb.on') === true, 'M: reduced amb on by default');
+/* 分享卡快照带氛围不崩 */
+let sc9 = null;
+try { MR('drawShareCard()'); sc9 = true; } catch (e) { sc9 = false; }
+ok(sc9, 'M: share card with ambience');
 
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
