@@ -1,4 +1,4 @@
-/* 数字生命「小暖」无头测试 — 回归 100 + 喂食/抚摸/对话/日志/音效/昼夜/哲学 */
+/* 数字生命「小暖」无头测试 — v0.7.0 全量 371 断言（回归+生命感+羁绊+记录分享+体验性能） */
 'use strict';
 const fs = require('fs');
 const vm = require('vm');
@@ -39,10 +39,12 @@ function boot(storageSeed, opts) {
   const els = {};
   let rafCb = null;
   const audioStats = { osc: 0 };
+  const focusLog = [];
+  const vibStats = [];
   function makeEl(id) {
     const el = {
       id, width: 0, height: 0, style: {}, dataset: {}, hidden: false,
-      value: '', scrollTop: 0, scrollHeight: 0, children: [],
+      value: '', scrollTop: 0, scrollHeight: 0, children: [], _attr: {},
       classList: {
         _s: new Set(),
         add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
@@ -53,7 +55,9 @@ function boot(storageSeed, opts) {
       addEventListener(ev, fn) { (listeners[id + ':' + ev] = listeners[id + ':' + ev] || []).push(fn); },
       appendChild(c) { this.children.push(c); return c; },
       removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); return c; },
-      focus() {}
+      setAttribute(k, v) { this._attr[k] = String(v); },
+      getAttribute(k) { return k in this._attr ? this._attr[k] : null; },
+      focus() { focusLog.push(id); }
     };
     let _text = '';
     Object.defineProperty(el, 'textContent', {
@@ -81,7 +85,8 @@ function boot(storageSeed, opts) {
     AudioContext: AudioContextStub,
     devicePixelRatio: 2,
     innerWidth: opts.width || 1280, innerHeight: opts.height || 800,
-    matchMedia: () => ({ matches: false }),
+    matchMedia: q => ({ matches: /coarse/.test(q) ? !!opts.coarse : !!opts.reduced }),
+    navigator: { vibrate: ms => { vibStats.push(ms); return true; } },
     localStorage: {
       getItem: k => storage.has(k) ? storage.get(k) : null,
       setItem: (k, v) => storage.set(k, String(v))
@@ -112,7 +117,7 @@ function boot(storageSeed, opts) {
     }
   }
   return { sandbox, els, listeners, docListeners, winListeners, storage, R, frames, err, audioStats,
-           rafAlive: () => rafCb !== null };
+           focusLog, vibStats, rafAlive: () => rafCb !== null };
 }
 
 /* ================= Phase A：全新诞生 ================= */
@@ -127,7 +132,7 @@ function tap(x, y) { downs[0]({ clientX: x, clientY: y }); ups[0](); }
 ok(A.els['bubble'].classList.contains('show'), 'bubble shown at birth');
 
 /* --- 回归（Part 1+2） --- */
-ok(R('VERSION') === '0.3.0', 'version 0.3.0');
+ok(R('VERSION') === '0.7.0', 'version 0.7.0');
 ok(R('core.length') === 760, 'core 760');
 ok(R('dust.length') === 64, 'dust 64');
 ok(R('strands.length') === 7, 'strands 7');
@@ -321,7 +326,8 @@ ok(R('logArr.some(e=>e.icon==="💬")'), 'chat logged');
 ok(A.els['chatin'].value === '', 'input cleared');
 submit({ preventDefault() {} });
 ok(A.els['chatlog'].children.length === 2, 'empty input ignored');
-ok(R('replyTo("图恒宇")').includes('文明') || R('replyTo("图恒宇")').includes('思念'), 'tuyangyu easter egg');
+const tuyR = R('replyTo("图恒宇")');
+ok(tuyR.includes('文明') || tuyR.includes('思念'), 'tuyangyu easter egg');
 ok(R('replyTo("数字生命")').includes('🕯️'), 'digital life egg points to candle');
 ok(R('replyTo("你几岁了")').includes('小暖今年'), 'age reply dynamic');
 R('life.energy = 20');
@@ -465,6 +471,374 @@ const F = boot({ ember_theme: '"light"' });
 ok(!F.err, 'F: boots');
 ok(F.R('theme') === 'light' && F.R('PAL.composite') === 'source-over', 'F: saved theme restored');
 ok(F.els['btn-theme'].textContent === '🌙', 'F: theme btn correct');
+
+/* ================= Phase G：第一轮 生命感深化（视觉） ================= */
+const G = boot({});
+ok(!G.err, 'G: boots' + (G.err ? ' -> ' + G.err.message : ''));
+const GR = G.R;
+/* ③ 情绪光晕 */
+ok(Object.keys(GR('MOOD_HALO')).length === 4, 'G: MOOD_HALO 4 moods');
+ok(GR('haloColor()') === GR('MOOD_HALO.calm'), 'G: halo calm initial');
+ok(GR('SPRITES.moodHalo.happy') && GR('SPRITES.moodHalo.sleeping'), 'G: mood halo sprites built');
+GR('life.energy = 20'); G.frames(40);
+ok(GR('vital.mood') === 'missing' && GR('haloColor()') === GR('MOOD_HALO.missing'), 'G: halo follows mood');
+GR('life.energy = 80');
+/* ② 上升气泡 */
+ok(GR('bubbles.length') === 18, 'G: bubbles 18');
+ok(typeof GR('seedBubbles') === 'function', 'G: seedBubbles fn');
+GR('bubbles[0].y = innerHeight * 0.5');
+const by0 = GR('bubbles[0].y');
+G.frames(10);
+ok(GR('bubbles[0].y') < by0, 'G: bubble rises');
+GR('bubbles[0].y = -20'); G.frames(2);
+ok(GR('bubbles[0].y') > GR('innerHeight') - 1, 'G: bubble wraps to bottom');
+/* ④ 指针尾迹 */
+ok(typeof GR('addWake') === 'function' && Array.isArray(GR('wake')), 'G: wake structure');
+const gm = G.listeners['life:pointermove'];
+gm[0]({ clientX: 100, clientY: 100 });
+gm[0]({ clientX: 260, clientY: 240 }); /* 大位移 → 尾迹 */
+ok(GR('wake.length') > 0, 'G: fast move spawns wake');
+const wkBefore = GR('wake.length');
+gm[0]({ clientX: 262, clientY: 241 }); /* 微位移 → 不生成 */
+ok(GR('wake.length') === wkBefore, 'G: tiny move no wake');
+G.frames(90);
+ok(GR('wake.length') === 0, 'G: wake decays');
+/* ① 触手拖曳（平滑速度） */
+ok(GR('strands.length') === 7, 'G: strands still 7');
+gm[0]({ clientX: 900, clientY: 600 });
+G.frames(80);
+ok(Math.abs(GR('creature.vx')) + Math.abs(GR('creature.vy')) > 1, 'G: velocity tracked while moving');
+GR('lastMove = clock - 40');
+G.frames(120);
+ok(Math.abs(GR('creature.vx')) < 160, 'G: velocity relaxes to wander range');
+let gerr = null;
+try { G.frames(60); } catch (e) { gerr = e; }
+ok(!gerr, 'G: visual render no throw' + (gerr ? ' -> ' + gerr.message : ''));
+/* 主题切换重建情绪光晕 */
+G.listeners['btn-theme:click'][0]();
+ok(GR('theme') === 'light' && GR('SPRITES.moodHalo.happy'), 'G: mood halo rebuilt on theme');
+G.listeners['btn-theme:click'][0]();
+
+/* ================= Phase H：reduced-motion 降级 ================= */
+const H = boot({}, { reduced: true });
+ok(!H.err, 'H: boots reduced' + (H.err ? ' -> ' + H.err.message : ''));
+ok(H.R('REDUCED') === true, 'H: REDUCED flag');
+ok(H.R('core.length') === 380, 'H: core LOD 380');
+ok(H.R('dust.length') === 24, 'H: dust LOD 24');
+ok(H.R('bubbles.length') === 0, 'H: bubbles off reduced');
+const hm = H.listeners['life:pointermove'];
+hm[0]({ clientX: 50, clientY: 50 }); hm[0]({ clientX: 400, clientY: 400 });
+ok(H.R('wake.length') === 0, 'H: no wake reduced');
+let herr = null;
+try { H.frames(60); } catch (e) { herr = e; }
+ok(!herr, 'H: reduced render no throw' + (herr ? ' -> ' + herr.message : ''));
+
+/* ================= Phase I：第二轮 羁绊深化 ================= */
+const dayKeyOf = t => { const d = new RealDate(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const TODAY = dayKeyOf(FIXED), YEST = dayKeyOf(FIXED - 86400000);
+
+const I = boot({});
+ok(!I.err, 'I: boots' + (I.err ? ' -> ' + I.err.message : ''));
+const IR = I.R;
+/* ⑧ 对话扩充 15→25 */
+ok(IR('CHAT_RULES.length') === 25, 'I: chat rules 25');
+ok(IR('replyTo("你的梦想是什么")').length > 0, 'I: dream reply');
+const fearR = IR('replyTo("我有点害怕")');
+ok(fearR.includes('小暖') || fearR.includes('别怕'), 'I: fear comfort');
+ok(IR('replyTo("抱抱我")').includes('抱'), 'I: hug reply');
+const memR = IR('replyTo("你会记得我吗")');
+ok(memR.includes('记得') || memR.includes('次'), 'I: memory reply');
+const compR = IR('replyTo("陪陪我")');
+ok(compR.includes('朋友') || compR.includes('羁绊'), 'I: company reply');
+const starR = IR('replyTo("星星")');
+ok(starR.includes('星') || starR.includes('宇宙'), 'I: star reply');
+const glowR = IR('replyTo("为什么发光")');
+ok(glowR.includes('光') || glowR.includes('亮'), 'I: glow reply');
+ok(IR('replyTo("好困")').length > 0, 'I: sleepy reply');
+ok(IR('replyTo("永远")').length > 0, 'I: forever reply');
+/* ⑤ 称呼记忆（羁绊解锁） */
+ok(IR('NAME_UNLOCK_BOND') === 5, 'I: name unlock bond 5');
+ok(IR('nameUnlocked()') === false && IR('callName()') === '', 'I: name locked at bond 0');
+ok(IR('setCallName("测试")') === false && IR('callName()') === '', 'I: setCallName refused when locked');
+ok(IR('replyTo("叫我小明")').includes('相识'), 'I: chat name rule locked hint');
+IR('life.bond = 5');
+ok(IR('nameUnlocked()') === true, 'I: name unlocked at bond 5');
+ok(IR('setCallName("小明")') === true && IR('callName()') === '小明', 'I: setCallName works');
+ok(IR('addr()') === '小明，', 'I: addr prefix');
+ok(JSON.parse(I.storage.get('ember_life')).callName === '小明', 'I: callName persisted');
+ok(IR('achUnlocked("name")') === true, 'I: name achievement unlocked');
+ok(IR('replyTo("叫我阿暖")').includes('阿暖') && IR('callName()') === '阿暖', 'I: chat name rule sets name');
+IR('setCallName("一二三四五六七八九十壹贰叁")');
+ok(IR('callName().length') === 12, 'I: callName capped 12');
+ok(IR('replyTo("你好")').includes(IR('callName()')), 'I: greeting uses callName');
+I.listeners['btn-about:click'][0]();
+ok(I.els['nameform'].hidden === false, 'I: name form shown when unlocked');
+ok(String(I.els['namecur'].textContent).includes(IR('callName()')), 'I: namecur shows callName');
+ok(String(I.els['namelock'].textContent) === '', 'I: namelock empty when unlocked');
+/* ⑦ 成就里程碑 + 吐司 */
+ok(IR('ACHIEVEMENTS.length') === 18, 'I: achievements 18');
+ok(IR('achCount()') > 0, 'I: some achievements unlocked');
+IR('life.feeds = 10; checkAchievements()');
+ok(IR('achUnlocked("feed1")') && IR('achUnlocked("feed10")'), 'I: feed achievements unlock');
+ok(I.els['toast'].classList.contains('show'), 'I: toast shown on unlock');
+ok(String(I.els['toast'].textContent).includes('成就达成'), 'I: toast text');
+ok(JSON.parse(I.storage.get('ember_ach')).feed10 > 0, 'I: achievement persisted');
+ok(IR('logArr.some(e=>e.icon==="🍭")'), 'I: achievement logged');
+I.frames(300);
+ok(!I.els['toast'].classList.contains('show'), 'I: toast auto-hides');
+I.listeners['btn-about:click'][0]();
+ok(I.els['achlist'].children.length === 18, 'I: achievement panel 18 cards');
+ok(String(I.els['achcount'].textContent).includes('/ 18'), 'I: ach count label');
+ok(String(I.els['aboutstats'].textContent).includes('连续探望'), 'I: about stats streak');
+/* ⑥ 连续探望 streak */
+const J = boot({ ember_life: JSON.stringify({
+  v: 1, bornAt: FIXED - 5 * 86400000, lastSeen: FIXED - 86400000,
+  visits: 5, energy: 80, bond: 10, pokes: 10, streak: 2, bestStreak: 2, lastVisitDay: YEST
+}) });
+ok(!J.err, 'J: boots streak' + (J.err ? ' -> ' + J.err.message : ''));
+ok(J.R('life.streak') === 3, 'J: streak advances consecutive day');
+ok(J.R('life.bestStreak') === 3, 'J: bestStreak updated');
+ok(J.R('life.lastVisitDay') === TODAY, 'J: lastVisitDay today');
+ok(J.R('streakAdvanced') === true, 'J: streakAdvanced flag');
+ok(J.R('logArr.some(e=>e.icon==="🔥")'), 'J: streak logged');
+ok(J.R('achUnlocked("streak3")') === true, 'J: streak3 achievement');
+ok(String(J.els['hud-streak'].textContent).includes('连续 3 天'), 'J: HUD streak label');
+const K = boot({ ember_life: JSON.stringify({
+  v: 1, bornAt: FIXED - 5 * 86400000, lastSeen: FIXED - 3600000,
+  visits: 8, energy: 80, bond: 10, pokes: 10, streak: 4, bestStreak: 6, lastVisitDay: TODAY
+}) });
+ok(K.R('life.streak') === 4 && K.R('streakAdvanced') === false, 'K: same-day revisit no advance');
+ok(K.R('life.bestStreak') === 6, 'K: bestStreak preserved');
+const L = boot({ ember_life: JSON.stringify({
+  v: 1, bornAt: FIXED - 20 * 86400000, lastSeen: FIXED - 5 * 86400000,
+  visits: 30, energy: 80, bond: 50, pokes: 100, streak: 9, bestStreak: 9, lastVisitDay: dayKeyOf(FIXED - 5 * 86400000)
+}) });
+ok(L.R('life.streak') === 1, 'L: gap resets streak to 1');
+ok(L.R('life.bestStreak') === 9, 'L: bestStreak kept after reset');
+/* locked name box render */
+const M = boot({});
+M.listeners['btn-about:click'][0]();
+ok(M.els['nameform'].hidden === true, 'M: name form hidden when locked');
+ok(String(M.els['namelock'].textContent).includes('相识'), 'M: namelock hint when locked');
+ok(M.els['achlist'].children.length === 18, 'M: achievement panel renders fresh');
+
+/* ================= Phase J：第三轮 记录与分享 ================= */
+/* ⑫ 深海暖光第三主题 */
+const N = boot({});
+ok(!N.err, 'N: boots' + (N.err ? ' -> ' + N.err.message : ''));
+const NR = N.R;
+ok(Object.keys(NR('PALETTES')).length === 3, 'J: palettes 3');
+ok(NR('PALETTES.deep.composite') === 'lighter', 'J: deep lighter composite');
+ok(NR('theme') === 'dark', 'J: default dark');
+NR('setTheme("deep")');
+ok(NR('theme') === 'deep' && NR('PAL.composite') === 'lighter', 'J: set deep');
+ok(N.sandbox.document.documentElement.dataset.theme === 'deep', 'J: dataset deep');
+ok(JSON.parse(N.storage.get('ember_theme')) === 'deep', 'J: deep persisted');
+ok(N.els['btn-theme'].textContent === '🌊', 'J: deep btn wave');
+ok(NR('SPRITES.moodHalo.happy') && NR('SPRITES.core.length') === 4, 'J: deep sprites rebuilt');
+let nerr = null; try { N.frames(30); } catch (e) { nerr = e; }
+ok(!nerr, 'J: deep renders' + (nerr ? ' -> ' + nerr.message : ''));
+NR('setTheme("light")');
+ok(NR('PAL.composite') === 'source-over' && N.els['btn-theme'].textContent === '🌙', 'J: deep->light');
+NR('setTheme("dark")');
+ok(N.els['btn-theme'].textContent === '☀️', 'J: back dark btn');
+NR('setTheme("bogus")');
+ok(NR('theme') === 'dark', 'J: invalid theme ignored');
+const Nb = boot({ ember_theme: '"bogus"' });
+ok(Nb.R('theme') === 'dark', 'J: invalid stored theme falls back dark');
+N.listeners['btn-about:click'][0]();
+ok(N.els['themepick'].children.length === 3, 'J: theme picker 3 chips');
+/* ⑨ 存档导出 / 导入 */
+const P = boot({});
+ok(!P.err, 'P: boots' + (P.err ? ' -> ' + P.err.message : ''));
+const PR = P.R;
+const sd = PR('buildSaveData()');
+ok(sd.app === 'digital-life' && sd.version === '0.7.0', 'J: save app/version');
+ok(sd.life && Array.isArray(sd.log) && sd.ach && typeof sd.theme === 'string' && typeof sd.sound === 'boolean', 'J: save shape');
+ok(PR('validateSaveData(buildSaveData())') === true, 'J: validate own save');
+ok(PR('validateSaveData(null)') === false, 'J: validate null');
+ok(PR('validateSaveData({app:"x"})') === false, 'J: validate wrong app');
+ok(PR('validateSaveData({app:"digital-life",life:{bond:"x",energy:1},log:[]})') === false, 'J: validate bad bond type');
+const restore = {
+  app: 'digital-life', version: '0.6.0', exportedAt: FIXED,
+  life: { v:1, bornAt: FIXED - 3 * 86400000, lastSeen: FIXED, visits: 42, energy: 55, bond: 88, pokes: 200, feeds: 30, pets: 12, chats: 20, callName: '测试', streak: 5, bestStreak: 9, lastVisitDay: TODAY },
+  log: [{ t: FIXED, icon: '🍭', text: '成就', cat: 'ach' }, { t: FIXED, icon: '💬', text: '对话', cat: 'chat' }],
+  ach: { feed10: FIXED, bond40: FIXED }, theme: 'deep', sound: true
+};
+ok(PR('applySaveData(' + JSON.stringify(restore) + ')') === true, 'J: apply save ok');
+ok(PR('life.bond') === 88 && PR('life.visits') === 42 && PR('life.callName') === '测试' && PR('life.streak') === 5, 'J: life restored');
+ok(PR('theme') === 'deep' && PR('soundOn') === true, 'J: theme/sound restored');
+ok(PR('logArr.length') === 2 && PR('achUnlocked("feed10")') && PR('achUnlocked("bond40")'), 'J: log/ach restored');
+ok(PR('buildSaveData().life.bond') === 88, 'J: build reflects restored');
+const bondBefore = PR('life.bond');
+ok(PR('applySaveData({app:"digital-life"})') === false && PR('life.bond') === bondBefore, 'J: invalid apply leaves state');
+ok(PR('importSaveText(' + JSON.stringify(JSON.stringify(restore)) + ')') === true, 'J: import valid text');
+ok(PR('importSaveText("not json")') === false, 'J: import bad json');
+ok(PR('importSaveText(JSON.stringify({app:"x"}))') === false, 'J: import invalid obj');
+ok(PR('exportSave()') === false, 'J: export degrades headless (no Blob)');
+ok(P.els['toast'].classList.contains('show'), 'J: export toast shown');
+/* ⑩ 分享卡 */
+ok(PR('drawShareCard().width') === 720 && PR('drawShareCard().height') === 960, 'J: share card 720x960');
+PR('setTheme("light")');
+let serr = null; try { PR('drawShareCard()'); } catch (e) { serr = e; }
+ok(!serr, 'J: share card light no throw' + (serr ? ' -> ' + serr.message : ''));
+PR('setTheme("deep")');
+try { PR('drawShareCard()'); } catch (e) { serr = e; }
+ok(!serr, 'J: share card deep no throw');
+ok(PR('shareCardPNG()') === false, 'J: share PNG degrades headless (no toDataURL)');
+/* ⑪ 编年史过滤 */
+const Q = boot({});
+const QR = Q.R;
+ok(QR('LOG_CATS.length') === 7, 'J: log cats 7');
+QR('logArr.length = 0');
+QR('addLog("🍭","成就A","ach"); addLog("💞","羁绊B","bond"); addLog("🍬","互动C","care"); addLog("💬","对话D","chat"); addLog("🌱","成长E","grow"); addLog("🚪","探望F","visit"); addLog("✨","其他G")');
+ok(QR('logArr.length') === 7, 'J: seeded 7 logs');
+QR('renderLog("all")');
+ok(Q.els['loglist'].children.length === 7, 'J: filter all 7');
+QR('renderLog("ach")');
+ok(Q.els['loglist'].children.length === 1 && QR('logFilter') === 'ach', 'J: filter ach 1');
+QR('renderLog("care")');
+ok(Q.els['loglist'].children.length === 1, 'J: filter care 1');
+QR('renderLog("chat")');
+ok(Q.els['loglist'].children.length === 1, 'J: filter chat 1');
+QR('renderLog("other")');
+ok(Q.els['loglist'].children.length === 1, 'J: filter other 1');
+QR('logArr.length = 0; addLog("🍬","仅互动","care"); renderLog("ach")');
+ok(Q.els['loglist'].children.length === 1 && String(Q.els['loglist'].children[0].textContent).includes('这一类'), 'J: empty filter placeholder');
+Q.listeners['btn-log:click'][0]();
+ok(QR('logFilter') === 'all', 'J: log open resets all');
+ok(Q.els['logfilter'].children.length === 7, 'J: log chips 7');
+ok(Q.els['loglist'].children.length === QR('logArr.length'), 'J: log open renders all');
+
+/* ================= Phase K：第四轮 体验与性能 ================= */
+/* ⑬ 自适应 LOD */
+const W1 = boot({});
+ok(!W1.err, 'K: boots' + (W1.err ? ' -> ' + W1.err.message : ''));
+const WR = W1.R;
+ok(WR('typeof perf') === 'object' && WR('perf.level') === 0, 'K: perf level 0 initial');
+ok(WR('coreStride()') === 1, 'K: stride 1 full');
+WR('perf.level = 1'); ok(WR('coreStride()') === 2, 'K: stride 2 medium');
+WR('perf.level = 2'); ok(WR('coreStride()') === 3, 'K: stride 3 low');
+let werr = null; try { W1.frames(20); } catch (e) { werr = e; }
+ok(!werr, 'K: low LOD renders' + (werr ? ' -> ' + werr.message : ''));
+WR('perf.level = 0');
+WR('perf.ema = 16.7; perf.level = 0; perf.timer = 0; for (let i=0;i<400;i++) updatePerf(50)');
+ok(WR('perf.level') === 2, 'K: sustained slow frames reach level 2');
+WR('for (let i=0;i<400;i++) updatePerf(16)');
+ok(WR('perf.level') === 0, 'K: fast frames recover level 0');
+ok(WR('DPR') === 2, 'K: normal DPR 2');
+const W2 = boot({}, { reduced: true });
+ok(W2.R('DPR') === 1.5, 'K: reduced DPR cap 1.5');
+/* ⑭ 手机触控 */
+const W3 = boot({}, { coarse: true, width: 390, height: 844 });
+ok(W3.R('COARSE') === true, 'K: COARSE flag');
+ok(W1.R('COARSE') === false, 'K: desktop not coarse');
+ok(String(W3.els['hint'].textContent).includes('轻点'), 'K: coarse hint text');
+const wd = W3.listeners['life:pointerdown'];
+wd[0]({ clientX: W3.R('creature.x'), clientY: W3.R('creature.y') });
+ok(W3.vibStats.length > 0, 'K: poke haptic');
+ok(W3.listeners['life:contextmenu'] && W3.listeners['life:contextmenu'].length === 1, 'K: contextmenu prevented');
+W3.R('life.energy = 50; feedCd = 0; feed()');
+W3.frames(600);
+ok(W3.vibStats.length >= 2, 'K: feed haptic');
+ok(html.includes('@media (pointer:coarse)'), 'K: coarse CSS media');
+ok(html.includes('env(safe-area-inset-bottom'), 'K: safe-area inset');
+ok(html.includes('-webkit-tap-highlight-color'), 'K: tap highlight removed');
+/* ⑮ 键盘无障碍 + aria */
+const W4 = boot({});
+const W4R = W4.R;
+const kd = W4.docListeners['keydown'][0];
+W4R('life.bond = 0; life.pets = 0');
+kd({ key: 'p' });
+ok(W4R('petting') === true && W4R('life.pets') === 1, 'K: P pets');
+ok(W4R('petKeyUntil') > W4R('clock'), 'K: pet key timer set');
+W4.frames(90);
+ok(W4R('petting') === false && W4R('petKeyUntil') === 0, 'K: P auto-releases');
+kd({ key: 'c' });
+ok(W4.els['chatbox'].hidden === false, 'K: C opens chat');
+ok(W4.els['btn-chat'].getAttribute('aria-expanded') === 'true', 'K: chat aria-expanded');
+kd({ key: 'Escape' });
+ok(W4.els['chatbox'].hidden === true, 'K: Esc closes chat');
+kd({ key: 'c' });
+W4R('feedCd = 0; life.energy = 50');
+const kfb = W4R('foods.length');
+kd({ key: 'f' });
+ok(W4R('foods.length') === kfb, 'K: F ignored while chat open');
+kd({ key: 'Escape' });
+kd({ key: 'l' });
+ok(W4.els['logov'].hidden === false, 'K: L opens log');
+ok(W4.focusLog[W4.focusLog.length - 1] === 'logclose', 'K: log focus close btn');
+kd({ key: 'Escape' });
+ok(W4.els['logov'].hidden === true, 'K: Esc closes log');
+ok(W4.focusLog[W4.focusLog.length - 1] === 'btn-log', 'K: log focus restored');
+kd({ key: 'a' });
+ok(W4.els['aboutov'].hidden === false, 'K: A opens about');
+kd({ key: 'Escape' });
+ok(W4.els['aboutov'].hidden === true, 'K: Esc closes about');
+const th0 = W4R('theme');
+kd({ key: 't' });
+ok(W4R('theme') !== th0, 'K: T toggles theme');
+ok(String(W4.els['sr-live'].textContent).includes('主题'), 'K: theme announced');
+const snd0 = W4R('soundOn');
+kd({ key: 's' });
+ok(W4R('soundOn') !== snd0, 'K: S toggles sound');
+ok(W4.els['btn-sound'].getAttribute('aria-pressed') === String(W4R('soundOn')), 'K: sound aria-pressed');
+const closed0 = W4.els['hud'].classList.contains('closed');
+kd({ key: 'h' });
+ok(W4.els['hud'].classList.contains('closed') !== closed0, 'K: H toggles hud');
+ok(W4.els['hud-toggle'].getAttribute('aria-expanded') === String(!W4.els['hud'].classList.contains('closed')), 'K: hud aria-expanded');
+W4.sandbox.document.activeElement = W4.els['chatin'];
+W4R('feedCd = 0; life.energy = 50');
+const kfb2 = W4R('foods.length');
+kd({ key: 'f' });
+ok(W4R('foods.length') === kfb2, 'K: F ignored while typing');
+W4.sandbox.document.activeElement = null;
+W4R('feedCd = 0');
+const kfb3 = W4R('foods.length');
+kd({ key: 'f', ctrlKey: true });
+ok(W4R('foods.length') === kfb3, 'K: ctrl+F ignored');
+W4R('showBubble("测试播报", 3)');
+ok(W4.els['sr-live'].textContent === '测试播报', 'K: bubble announced');
+ok(html.includes('id="life" role="img" tabindex="0"'), 'K: canvas role+tabindex');
+ok(html.includes('id="sr-live"'), 'K: sr-live region present');
+ok(html.includes('⌨️ 快捷键'), 'K: keyboard help present');
+ok(html.includes('aria-modal="true"'), 'K: dialogs aria-modal');
+/* ⑯ 离线归来摘要 */
+const W5 = boot({ ember_life: JSON.stringify({
+  v: 1, bornAt: FIXED - 40 * 86400000, lastSeen: FIXED - 3 * 86400000,
+  visits: 20, energy: 80, bond: 30, pokes: 100
+}) });
+ok(!W5.err, 'K: reunion boots' + (W5.err ? ' -> ' + W5.err.message : ''));
+ok(W5.R('reunion') !== null, 'K: reunion built >6h');
+ok(W5.R('reunion.energyBefore') === 80, 'K: energyBefore captured');
+ok(W5.R('reunion.energyAfter') === 10, 'K: energyAfter decayed floor');
+ok(W5.R('reunion.stageBefore') === '成熟' && W5.R('reunion.stageAfter') === '成熟', 'K: reunion stages');
+ok(W5.R('fmtAway(3*86400000)') === '3 天 0 小时', 'K: fmtAway days');
+ok(W5.R('fmtAway(5*3600000)') === '5 小时 0 分', 'K: fmtAway hours');
+const rl = W5.R('reunionLines()');
+ok(Array.isArray(rl) && rl.length >= 3, 'K: reunion lines');
+ok(rl[0].includes('离开'), 'K: reunion away line');
+ok(W5.R('reunionSummaryText()').includes('能量'), 'K: summary energy');
+ok(W5.els['reunion'].classList.contains('show'), 'K: reunion card shown');
+ok(W5.R('reunionTimer') > 0, 'K: reunion timer set');
+ok(W5.R('logArr.some(e=>e.icon==="🌙")'), 'K: reunion logged');
+ok(String(W5.els['sr-live'].textContent).includes('离开'), 'K: reunion announced');
+W5.frames(600);
+ok(!W5.els['reunion'].classList.contains('show'), 'K: reunion auto-hides');
+const W6 = boot({});
+ok(W6.R('reunion') === null, 'K: first birth no reunion');
+ok(W6.R('document.getElementById("reunion").classList.contains("show")') === false, 'K: no reunion card birth');
+const W7 = boot({ ember_life: JSON.stringify({
+  v: 1, bornAt: FIXED - 5 * 86400000, lastSeen: FIXED - 3 * 3600000,
+  visits: 5, energy: 80, bond: 10, pokes: 10
+}) });
+ok(W7.R('reunion') === null, 'K: <6h no reunion');
+const W8 = boot({ ember_life: JSON.stringify({
+  v: 1, bornAt: FIXED - 8 * 86400000, lastSeen: FIXED - 2 * 86400000,
+  visits: 6, energy: 80, bond: 4, pokes: 10
+}) });
+ok(W8.R('reunion.stageBefore') !== W8.R('reunion.stageAfter'), 'K: reunion stage changed');
+ok(W8.R('reunionSummaryText()').includes('长到'), 'K: reunion growth line');
 
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

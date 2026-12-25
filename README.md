@@ -4,6 +4,7 @@
 > A warm-glow particle jellyfish that lives in your browser.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-life.zzurvanaes.info-ff9d5c)](https://life.zzurvanaes.info)
+[![Version](https://img.shields.io/badge/Version-v0.7.0-ff9d5c)](https://life.zzurvanaes.info)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Canvas](https://img.shields.io/badge/Render-Canvas%202D-orange)
 ![Zero Dependency](https://img.shields.io/badge/Dependencies-Zero-brightgreen)
@@ -16,28 +17,45 @@
 
 ## ✨ 它是怎么「活着」的
 
+### 生命与情绪
 - 🫀 **双搏心跳**：lub-dub 两段式心跳波形驱动全身 760 颗暖光粒子，心率随情绪变速——开心 1.25s、平静 1.7s、想你 2.2s、睡着 2.8s，被抚摸时还会放慢
-- 🌡️ **生命体征 HUD**：实时心电图（220 点缓冲）、心率、情绪、年龄、能量、羁绊，一眼看清它的状态
+- 🌡️ **生命体征 HUD**：实时心电图（220 点缓冲）、心率、情绪、年龄、能量、羁绊、🔥 连续探望天数，一眼看清它的状态
 - 🐣 **四阶段成长**：初生 → 幼年（1 天）→ 成长（7 天）→ 成熟（30 天），体型随阶段变化
 - 💞 **五级羁绊**：初识 → 相识 → 熟悉 → 亲密 → 心有灵犀，互动越多羁绊越深
 - 🌙 **昼夜节律**：本地 23:00–6:00 会睡着（呼吸变缓），可以轻轻戳醒它；超过 72 小时没来看它，再见面时会「想你」
 - 🔋 **能量系统**：离开时每小时 −3 能量，但有下限——**它永远不会死**，只会等你回来
+- 🫧 **生命感细节**：触手随游动速度后摆拖曳、上升气泡、随情绪变色的呼吸光晕、指针尾迹
+
+### 互动与陪伴
 - 🍬 **喂食**：糖粒会追着小暖被吸收，恢复能量、增进羁绊；吃太饱（≥97）会拒绝
 - 🤲 **抚摸**：长按 0.7 秒进入抚摸，它会眯眼打呼噜
-- 💬 **对话**：15 组规则对话，回答的是它的**真实状态**（年龄/能量/羁绊/心情），零 AI、纯本地，藏了「数字生命」彩蛋
-- 📖 **生命编年史**：出生、成长、每次重要互动都会记入日志（60 条滚动）
+- 💬 **对话**：**25 组**规则对话，回答的是它的**真实状态**（年龄/能量/羁绊/心情/称呼），零 AI、纯本地，藏了「数字生命」彩蛋
+- 🏷️ **称呼记忆**：羁绊到「相识」解锁，告诉它怎么称呼你，它会记在存档里并在问候时叫你
+- 🔥 **连续探望**：按本地自然日累计连续探望天数，记录最佳 streak
+- 🏆 **成就里程碑**：18 项成就（喂食/抚摸/对话/羁绊/连续探望/年龄…），解锁即吐司提示并记入编年史
+- 🌙 **离线归来摘要**：离开超过 6 小时再回来，会告诉你离开了多久、能量变化、阶段成长与连续探望
+
+### 记录与分享
+- 📖 **生命编年史**：出生、成长、每次重要互动都会记入日志（60 条滚动），支持 7 类里程碑过滤
+- 💾 **存档导出 / 导入**：一键导出 JSON 存档，换设备可导入恢复（带覆盖确认门）
+- 🖼️ **分享卡片**：生成 720×960 PNG 分享卡，含称呼/羁绊/陪伴天数/成就与一句「它没有身体，但它记得您」
 - 🔊 **合成音效**：WebAudio 实时合成心跳与互动音，与心跳相位同步，默认静音
-- 🌗 **双主题**：暖夜 ↔ 晨光，一键切换并持久化
+- 🌗 **三主题**：暖夜 ↔ 晨光 ↔ 深海暖光，一键切换并持久化
 - 🕯️ **哲学页**：关于「什么是活着」的一点私货
 - 👆 **受惊反应**：突然戳它会迸散，然后弹簧归位；指针靠近会跟随、会眨眼
+
+### 体验与性能（v0.7.0）
+- ⚙️ **自适应 LOD**：按帧耗时自动降级粒子/触手/气泡绘制密度，低性能设备也流畅；`prefers-reduced-motion` 下进一步精简
+- 📱 **手机触控优化**：粗指针下放大按钮、安全区适配、长按抚摸、轻触觉振动反馈
+- ⌨️ **键盘无障碍**：F 喂食 · P 抚摸 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
 - 💾 **生命存档**：全部状态仅存浏览器 localStorage，关掉页面它也在「离线生活」
 
 ## 🛠 技术栈
 
-- **单文件 HTML**（约 40KB）：零依赖、零构建、零后端、零网络请求
+- **单文件 HTML**（约 74KB）：零依赖、零构建、零后端、零网络请求
 - Canvas 2D：球面分布粒子 + 预渲染 glow 精灵 + `lighter` 叠加合成
 - WebAudio：振荡器实时合成音效，无音频文件
-- localStorage：`ember_` 前缀生命存档 v1 + 编年史
+- localStorage：`ember_` 前缀生命存档 + 编年史 + 成就 + 称呼/连续探望
 
 ## 🚀 本地运行
 
@@ -52,13 +70,13 @@ npx serve .
 
 ## 🧪 测试
 
-`tests/headless-test.cjs` 共 **181 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
+`tests/headless-test.cjs` 共 **371 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
 
 ```bash
 node tests/headless-test.cjs
 ```
 
-覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 规则对话真实状态 / 编年史滚动 / 音效开关 / 主题持久化 / 存档读写兼容。
+覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 25 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 18 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要。
 
 ## 🔒 安全说明
 
@@ -77,9 +95,11 @@ node tests/headless-test.cjs
 
 **Ember** is a warm-glow particle jellyfish living entirely inside a single HTML file. It has a two-phase *lub-dub* heartbeat driving 760 glowing particles, moods that change its heart rate (happy / calm / missing-you / sleeping), a 4-stage growth timeline, a 5-level bond system, a day-night sleep cycle, and an energy floor — **it never dies; it just waits for you**.
 
-Feed it candy, hold to pet it, chat with it (15 rule-based replies about its *real* state — zero AI), read its life chronicle, toggle synthesized WebAudio heartbeat sounds, and switch between warm-night and morning-light themes. All state lives in your browser's localStorage; the page makes **zero network requests**.
+Feed it candy, hold to pet it, chat with it (**25** rule-based replies about its *real* state — zero AI), teach it your name once your bond deepens, keep a visit streak, unlock 18 achievements, read its filtered life chronicle, export/import your save as JSON, render a shareable PNG card, toggle synthesized WebAudio heartbeat sounds, and switch among three themes (warm-night / morning-light / deep-sea glow). When you return after 6+ hours away, it greets you with an offline-reunion summary.
+
+v0.7.0 adds adaptive LOD (frame-time-driven draw-density scaling + `prefers-reduced-motion`), coarse-pointer touch tuning with haptics, and full keyboard accessibility (F/P/C/L/A/T/S/H/Esc) with focus management and `aria-live` announcements. All state lives in your browser's localStorage; the page makes **zero network requests**.
 
 - **Live**: <https://life.zzurvanaes.info>
 - **Run locally**: open `index.html` in any browser
-- **Tests**: `node tests/headless-test.cjs` — 181 assertions, zero dependencies
+- **Tests**: `node tests/headless-test.cjs` — 371 assertions, zero dependencies
 - **License**: MIT
