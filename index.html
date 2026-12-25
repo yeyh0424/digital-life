@@ -254,7 +254,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lf-chip:hover{border-color:var(--warm);color:var(--warm)}
 .lf-chip.on{border-color:var(--warm);color:var(--warm);background:rgba(255,140,90,.12)}
 /* ---- 主题选择 ---- */
-#themepick,#ambpick,#skinpick{display:flex;flex-wrap:wrap;gap:7px}
+#themepick,#ambpick,#skinpick,#formpick,#comproster{display:flex;flex-wrap:wrap;gap:7px}
 .tp-chip{
   flex:1;min-width:88px;border:1px solid var(--line);border-radius:10px;background:transparent;
   color:var(--ink-dim);font-size:11.5px;padding:9px 8px;cursor:pointer;letter-spacing:.06em;
@@ -466,6 +466,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
     <div id="themepick"></div>
     <div class="ach-head">🎨 形态皮肤</div>
     <div id="skinpick"></div>
+    <div class="ach-head">🧸 玩偶形态 <span style="font-weight:400;font-size:11px">（M 键循环变身）</span></div>
+    <div id="formpick"></div>
+    <div class="ach-head">💞 伙伴名册</div>
+    <div id="comproster"></div>
     <div class="ach-head">🌈 光影氛围</div>
     <div id="ambpick"></div>
     <div class="ach-head">💌 时光胶囊 <span id="capcount"></span></div>
@@ -491,7 +495,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
       <button id="btn-year" type="button">年度报告 PNG</button>
     </div>
     <input id="importfile" type="file" accept="application/json,.json" hidden>
-    <div class="kb-help">⌨️ 快捷键：F 喂食 · P 抚摸 · B 玩具 · C 对话 · L 编年史 · G 相册 · X 捕星 · Y 小星 · A 关于 · T 主题 · V 氛围 · S 音效 · H 体征 · Esc 关闭</div>
+    <div class="kb-help">⌨️ 快捷键：F 喂食 · P 抚摸 · B 玩具 · C 对话 · L 编年史 · G 相册 · X 捕星 · Y 小星 · M 变身 · A 关于 · T 主题 · V 氛围 · S 音效 · H 体征 · Esc 关闭</div>
     <button id="aboutclose" class="ov-close">回到它身边</button>
   </div>
 </div>
@@ -511,9 +515,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
    Part 9 — 光影氛围：时之天光 + 四季漂浮 + 夜空极光流星/白昼光尘 + 氛围开关
    Part 10 — 记录深化：成长相册 + 陪伴回顾/热力图/年度卡 + 编年史增强 + 时光胶囊
    Part 11 — 陪伴与仪式：形态皮肤 + 伙伴小星 + 节日彩蛋 + 陪伴纪念日 + 每日捕星签到
+   Part 12 — 多形态陪伴：玩偶形态变形 + 变形仪式 + 伙伴扩编（小萤/暖宝）+ 伙伴互动深化
    零依赖单文件。后续部分在此骨架上累加。
    ============================================================ */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
 
@@ -552,7 +557,7 @@ const life = Object.assign({
   visits: 0, energy: 80, bond: 0, pokes: 0,
   feeds: 0, pets: 0, chats: 0, plays: 0,
   callName: '', streak: 0, bestStreak: 0, lastVisitDay: '',
-  starBest: 0, starPlays: 0
+  starBest: 0, starPlays: 0, morphs: 0
 }, store.get('life', {}));
 
 const awayMs = now() - life.lastSeen;
@@ -726,7 +731,11 @@ const ACHIEVEMENTS = [
   { id:'skinall',  icon:'🎨', n:'皮肤收藏家', d:'解锁全部 5 套形态皮肤',  c:()=>SKINS.every(s=>s.un()) },
   { id:'comp',     icon:'✨', n:'有小星了',   d:'羁绊「亲密」，小星游进了世界', c:()=>life.bond>=40 },
   { id:'anniv100', icon:'💝', n:'相伴百天',   d:'与小暖相伴满 100 天',    c:()=>ageMs()>=100*86400000 },
-  { id:'star15',   icon:'🌠', n:'捕星达人',   d:'单次捕星接住 15 颗流星', c:()=>(life.starBest||0)>=15 }
+  { id:'star15',   icon:'🌠', n:'捕星达人',   d:'单次捕星接住 15 颗流星', c:()=>(life.starBest||0)>=15 },
+  { id:'formall',  icon:'🧸', n:'玩偶收藏家', d:'解锁全部 4 种形态',      c:()=>FORMS.every(f=>f.un()) },
+  { id:'compall',  icon:'💞', n:'热热闹闹',   d:'小星、小萤、暖宝齐聚身边', c:()=>compUnlocked()&&fireUnlocked()&&babyUnlocked() },
+  { id:'morph10',  icon:'🎭', n:'百变小暖',   d:'累计变形 10 次',         c:()=>(life.morphs||0)>=10 },
+  { id:'baby',     icon:'🫧', n:'暖宝到来',   d:'陪伴满 14 天，暖宝跟了上来', c:()=>babyUnlocked() }
 ];
 const achStore = store.get('ach', {});   /* id -> 解锁时间戳 */
 function achUnlocked(id){ return !!achStore[id]; }
@@ -774,6 +783,18 @@ function checkAchievements(){
     showBubble('看！小星来啦~（一尾小小的光）', 4.5);
     queuePhoto('bond', '✨ 小星到来');
     refreshCompBtn();
+  }
+  if (fireWasLocked && fireUnlocked()){
+    fireWasLocked = false;
+    addLog('🪰', '喂了这么多糖——一只小萤火虫「小萤」循着甜味飞来了', 'bond');
+    showBubble('看！小萤来啦~（一点会呼吸的光）', 4.5);
+    queuePhoto('bond', '🪰 小萤到来');
+  }
+  if (babyWasLocked && babyUnlocked()){
+    babyWasLocked = false;
+    addLog('🫧', '陪伴够久了——一只迷你小水母「暖宝」怯生生地跟在了小暖身后', 'bond');
+    showBubble('暖宝来啦！它有点害羞…请多关照~', 4.5);
+    queuePhoto('bond', '🫧 暖宝到来');
   }
 }
 
@@ -971,11 +992,101 @@ function seedCore(){
       hx: Math.cos(a) * s * r, hy: u * r * .8 - .08, hz: Math.sin(a) * s * r,
       ox: 0, oy: 0, vx: 0, vy: 0,
       ci: (Math.random() * 4) | 0, sz: .5 + Math.random() * .9,
-      tw: Math.random() * Math.PI * 2, ts: .5 + Math.random() * 1.5
+      tw: Math.random() * Math.PI * 2, ts: .5 + Math.random() * 1.5,
+      m: 0, mT: 0, fx: 0, fy: 0, fz: 0, tag: '', side: 0, edge: false
     });
   }
 }
 seedCore();
+
+/* ---------- Part 12 ①：玩偶形态（水母本体 + 三只毛绒光玩偶，粒子弹簧重组） ---------- */
+const FORMS = [
+  { id:'jelly',   n:'水母',     icon:'🪼', d:'小暖本来的样子',   un:()=>true },
+  { id:'bear',    n:'玩偶熊',   icon:'🧸', d:'羁绊达到「熟悉」', un:()=>life.bond>=15 },
+  { id:'bunny',   n:'玩偶兔',   icon:'🐰', d:'连续探望满 7 天',  un:()=>(life.bestStreak||0)>=7 },
+  { id:'penguin', n:'玩偶企鹅', icon:'🐧', d:'陪伴满 30 天',     un:()=>ageMs()>=30*86400000 }
+];
+/* 玩偶轮廓：椭圆部件加权采样（单位坐标，y 向下）；face=脸孔锚点 heart=胸口心跳锚点 */
+const FORM_META = {
+  jelly: { face:{ x:0, y:0, r:1 }, heart:{ x:0, y:-.06 } },
+  bear: {
+    face:{ x:0, y:-.42, r:.46 }, heart:{ x:0, y:.3 },
+    parts:[
+      { x:0, y:-.42, rx:.44, ry:.42, w:26 },
+      { x:-.36, y:-.78, rx:.17, ry:.16, w:5 }, { x:.36, y:-.78, rx:.17, ry:.16, w:5 },
+      { x:0, y:.34, rx:.52, ry:.5, w:34 },
+      { x:-.56, y:.18, rx:.17, ry:.24, w:7 }, { x:.56, y:.18, rx:.17, ry:.24, w:7 },
+      { x:-.26, y:.82, rx:.19, ry:.16, w:6 }, { x:.26, y:.82, rx:.19, ry:.16, w:6 }
+    ]
+  },
+  bunny: {
+    face:{ x:0, y:-.3, r:.42 }, heart:{ x:0, y:.4 },
+    parts:[
+      { x:0, y:-.3, rx:.42, ry:.4, w:26 },
+      { x:-.2, y:-.86, rx:.11, ry:.32, w:7, tag:'ear', side:-1 },
+      { x:.2, y:-.86, rx:.11, ry:.32, w:7, tag:'ear', side:1 },
+      { x:0, y:.44, rx:.44, ry:.46, w:30 },
+      { x:-.2, y:.86, rx:.16, ry:.12, w:5 }, { x:.2, y:.86, rx:.16, ry:.12, w:5 }
+    ]
+  },
+  penguin: {
+    face:{ x:0, y:-.5, r:.36 }, heart:{ x:0, y:.15 },
+    parts:[
+      { x:0, y:.02, rx:.56, ry:.82, w:52 },
+      { x:-.62, y:.08, rx:.12, ry:.34, w:8, tag:'flip', side:-1 },
+      { x:.62, y:.08, rx:.12, ry:.34, w:8, tag:'flip', side:1 },
+      { x:-.22, y:.88, rx:.15, ry:.1, w:5 }, { x:.22, y:.88, rx:.15, ry:.1, w:5 }
+    ]
+  }
+};
+const FORM_GREET = {
+  jelly: '（光点游回水母的样子）还是这样最自在~',
+  bear: '（变成毛绒绒的小熊）抱抱…可以吗？',
+  bunny: '（长出了长长的耳朵）嘿，我会跳哦！',
+  penguin: '（摇摇摆摆）企鹅步，一、二、一、二…'
+};
+const FORM_THOUGHTS = {
+  bear: ['想要一个抱抱…', '（毛绒绒地晃了晃）', '蜂蜜色的光，甜不甜？', '抱紧自己的小肚子。'],
+  bunny: ['耳朵有点痒…', '（想蹦到您手心里）', '长耳朵听得见您的脚步。', '数心跳：一、二…跳！'],
+  penguin: ['一、二、一、二…', '（摇摇摆摆地认真走路）', '肚子凉凉的，光暖暖的。', '想滑一段冰…可是这里没有冰。']
+};
+let form = store.get('form', 'jelly');
+function formUnlocked(id){ const f = FORMS.find(x => x.id === id); return !!f && f.un(); }
+if (!formUnlocked(form)) form = 'jelly';
+let formMix = form === 'jelly' ? 0 : 1;   /* 0=水母 1=玩偶（触须/脸孔/心跳锚点混合权重） */
+let spinAng = 0;                          /* 水母自转角（玩偶不转，变形时停） */
+let squash = 0;                           /* 玩偶抚摸软绵压扁 */
+let hopT = 0, hopCd = 6 + Math.random() * 8;   /* 玩偶兔蹦跳 */
+function retargetForm(id){
+  const meta = FORM_META[id];
+  if (id === 'jelly'){ for (const p of core) p.mT = 0; return; }
+  let tot = 0;
+  for (const q of meta.parts) tot += q.w;
+  for (const p of core){
+    let r = Math.random() * tot, part = meta.parts[0];
+    for (const q of meta.parts){ r -= q.w; if (r <= 0){ part = q; break; } }
+    const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random());
+    p.fx = part.x + Math.cos(a) * rr * part.rx;
+    p.fy = part.y + Math.sin(a) * rr * part.ry;
+    p.fz = (Math.random() - .5) * .24;
+    p.tag = part.tag || ''; p.side = part.side || 0; p.edge = rr > .82;
+    p.mT = 1;
+  }
+}
+if (form !== 'jelly'){ retargetForm(form); for (const p of core) p.m = 1; }
+/* 玩偶动作节奏：熊轻摇 / 兔蹦跳+耳朵垂动 / 企鹅摆步（只作用于玩偶权重） */
+function formMotion(t){
+  if (formMix < .02 || REDUCED) return { dx:0, dy:0, tilt:0, ear:0 };
+  const m = formMix;
+  let dx = 0, dy = 0, tilt = 0, ear = 0;
+  if (form === 'bear'){ dx = Math.sin(t * 1.1) * .035; tilt = Math.sin(t * 1.1) * .04; }
+  else if (form === 'bunny'){
+    dy = hopT > 0 ? -Math.sin((1 - hopT / .6) * Math.PI) * .32 : 0;
+    ear = Math.sin(t * .9) * .1 + (hopT > 0 ? .25 : 0);
+  }
+  else if (form === 'penguin'){ dx = Math.sin(t * 2.3) * .05; tilt = Math.sin(t * 2.3) * .07; }
+  return { dx: dx * m, dy: dy * m, tilt: tilt * m, ear: ear * m };
+}
 
 /* ---------- 触须 ---------- */
 const STRANDS = 7, SEG = 22;
@@ -1160,7 +1271,8 @@ function showThought(text){
   thoughtShowTimer = 5;
 }
 function idleThought(){
-  const text = THOUGHTS[(Math.random() * THOUGHTS.length) | 0];
+  const pool = (form !== 'jelly' && FORM_THOUGHTS[form]) ? FORM_THOUGHTS[form].concat(THOUGHTS) : THOUGHTS;
+  const text = pool[(Math.random() * pool.length) | 0];
   showThought(text);
   if (vital.mood === 'happy') wiggle = 1;                 /* 开心时轻轻扭动 */
   if (thoughtLogCd <= 0){                                  /* 偶尔记入编年史（长冷却） */
@@ -1223,10 +1335,11 @@ function showTag(){
 function scatter(strength){
   creature.startle = Math.min(1, creature.startle + strength);
   for (const p of core){
-    const d = Math.hypot(p.hx, p.hy) || .001;
+    const hx = p.hx * (1 - p.m) + p.fx * p.m, hy = p.hy * (1 - p.m) + p.fy * p.m;
+    const d = Math.hypot(hx, hy) || .001;
     const f = (60 + Math.random() * 160) * strength;
-    p.vx += (p.hx / d) * f + (Math.random() - .5) * 60;
-    p.vy += (p.hy / d) * f + (Math.random() - .5) * 60;
+    p.vx += (hx / d) * f + (Math.random() - .5) * 60;
+    p.vy += (hy / d) * f + (Math.random() - .5) * 60;
   }
 }
 
@@ -1249,6 +1362,14 @@ cv.addEventListener('pointerdown', e => {
   if (starGame.active){ catchStarAt(e.clientX, e.clientY); return; }
   if (compUnlocked() && compOn && Math.hypot(e.clientX - comp.x, e.clientY - comp.y) < 30){
     compTrick();
+    return;
+  }
+  if (fireUnlocked() && comps.fire && Math.hypot(e.clientX - fire.x, e.clientY - fire.y) < 26){
+    fireTrick();
+    return;
+  }
+  if (babyUnlocked() && comps.baby && Math.hypot(e.clientX - baby.x, e.clientY - baby.y) < 30){
+    babyTrick();
     return;
   }
   if (toy.active && Math.hypot(e.clientX - toy.x, e.clientY - toy.y) < 48){
@@ -1561,12 +1682,16 @@ function exportLogTxt(){
 $id('btn-logtxt').addEventListener('click', exportLogTxt);
 function renderAbout(){
   const days = Math.floor(ageMs() / 86400000);
+  const fmeta = FORMS.find(f => f.id === form);
   $id('aboutstats').textContent =
     '小暖已陪伴您 ' + days + ' 天 · 相遇 ' + life.visits + ' 次 · 触碰 ' + life.pokes +
     ' 次 · 喂食 ' + life.feeds + ' 颗 · 抚摸 ' + life.pets + ' 次 · 对话 ' + life.chats + ' 句 · 羁绊「' + bondTitle().n + '」' +
     ' · 🔥 连续探望 ' + life.streak + ' 天（最长 ' + life.bestStreak + ' 天）' +
+    ' · ' + fmeta.icon + ' ' + fmeta.n + '形态（变形 ' + (life.morphs || 0) + ' 次）' +
     (callName() ? ' · 小暖叫您「' + callName() + '」' : '') +
-    (compUnlocked() ? ' · ✨ 小星' + (compOn ? '在身边' : '在休息') : '');
+    (compUnlocked() ? ' · ✨ 小星' + (compOn ? '在身边' : '在休息') : '') +
+    (fireUnlocked() ? ' · 🪰 小萤' + (comps.fire ? '在身边' : '在休息') : '') +
+    (babyUnlocked() ? ' · 🫧 暖宝' + (comps.baby ? '在身边' : '在休息') : '');
   const sm = SEASON_META[seasonOf()], skm = skyTint();
   const fest = festivalOf();
   $id('worldnow').textContent = '小暖的世界现在是 · ' + sm.icon + ' ' + sm.n + ' · ' + skm.icon + ' ' + skm.name +
@@ -1575,6 +1700,8 @@ function renderAbout(){
   renderAchievements();
   renderThemePick();
   renderSkinPick();
+  renderFormPick();
+  renderCompRoster();
   renderAmbPick();
   renderStory();
   renderCaps();
@@ -1636,6 +1763,7 @@ function buildSaveData(){
     amb: Object.assign({}, amb),
     album: album, days: dayStats, caps: caps,
     skin: skin, comp: compOn, anniv: Object.assign({}, annivStore),
+    form: form, comps: Object.assign({}, comps),
     starday: store.get('starday', ''), festday: store.get('festday', '')
   };
 }
@@ -1666,7 +1794,7 @@ function applySaveData(o){
   const L = Object.assign({
     v:1, bornAt:now(), lastSeen:now(), visits:0, energy:80, bond:0, pokes:0,
     feeds:0, pets:0, chats:0, plays:0, callName:'', streak:0, bestStreak:0, lastVisitDay:'',
-    starBest:0, starPlays:0
+    starBest:0, starPlays:0, morphs:0
   }, o.life);
   for (const k of Object.keys(L)) life[k] = L[k];
   logArr.length = 0;
@@ -1705,6 +1833,19 @@ function applySaveData(o){
   PAL = skinPal();
   buildSprites();
   if (typeof o.comp === 'boolean'){ compOn = o.comp; store.set('comp', compOn); }
+  /* 形态与伙伴随存档旅行：按当前进度重校验（Part 12 ⑤） */
+  if (typeof o.form === 'string' && formUnlocked(o.form)) form = o.form;
+  if (!formUnlocked(form)) form = 'jelly';
+  store.set('form', form);
+  retargetForm(form);
+  formMix = form === 'jelly' ? 0 : 1;
+  for (const p of core) p.m = p.mT;
+  if (o.comps && typeof o.comps === 'object'){
+    for (const k of ['fire', 'baby']) if (typeof o.comps[k] === 'boolean') comps[k] = o.comps[k];
+    saveComps();
+  }
+  fireWasLocked = !fireUnlocked();
+  babyWasLocked = !babyUnlocked();
   for (const k of Object.keys(annivStore)) delete annivStore[k];
   if (o.anniv && typeof o.anniv === 'object')
     for (const k of Object.keys(o.anniv))
@@ -1768,8 +1909,9 @@ function drawShareCard(){
   g.fillStyle = dim; g.font = '16px sans-serif';
   g.fillText('DIGITAL LIFE · EMBER', 360, 98);
   const days = Math.floor(ageMs() / 86400000);
+  const fmeta = FORMS.find(f => f.id === form);
   g.fillStyle = ink; g.font = '22px "PingFang SC","Microsoft YaHei",sans-serif';
-  const line1 = (callName() ? '小暖叫您「' + callName() + '」 · ' : '') + '羁绊「' + bondTitle().n + '」';
+  const line1 = (callName() ? '小暖叫您「' + callName() + '」 · ' : '') + '羁绊「' + bondTitle().n + '」 · ' + fmeta.icon + ' ' + fmeta.n;
   g.fillText(line1, 360, 760);
   g.fillStyle = dim; g.font = '18px "PingFang SC","Microsoft YaHei",sans-serif';
   g.fillText('陪伴 ' + days + ' 天 · 相遇 ' + life.visits + ' 次 · 连续探望 ' + life.streak + ' 天', 360, 800);
@@ -1994,7 +2136,7 @@ function drawYearCard(){
   g.fillStyle = dim; g.font = '19px "PingFang SC","Microsoft YaHei",sans-serif';
   g.fillText('喂食 ' + life.feeds + ' 颗 · 抚摸 ' + life.pets + ' 次 · 对话 ' + life.chats + ' 句', 360, 402);
   g.fillText('触碰 ' + life.pokes + ' 次 · 玩耍 ' + life.plays + ' 次 · 最长连续 ' + s.best + ' 天', 360, 436);
-  g.fillText('羁绊「' + bondTitle().n + '」 · 成就 ' + s.ach + '/' + ACHIEVEMENTS.length + (callName() ? ' · 小暖叫您「' + callName() + '」' : ''), 360, 470);
+  g.fillText('羁绊「' + bondTitle().n + '」 · ' + (FORMS.find(f => f.id === form) || FORMS[0]).n + '形态 · 成就 ' + s.ach + '/' + ACHIEVEMENTS.length + (callName() ? ' · 小暖叫您「' + callName() + '」' : ''), 360, 470);
   const unlocked = ACHIEVEMENTS.filter(a => achStore[a.id]).sort((a, b) => achStore[b.id] - achStore[a.id]).slice(0, 5);
   g.fillStyle = warm; g.font = '18px "PingFang SC","Microsoft YaHei",sans-serif';
   g.fillText('—— 最近的里程碑 ——', 360, 540);
@@ -2144,13 +2286,54 @@ function renderSkinPick(){
   }
 }
 
+/* ---------- Part 12 ②：变形仪式（粒子重组 + 爆闪涟漪 + 编年史留影） ---------- */
+function setForm(id){
+  if (!formUnlocked(id)) return false;
+  if (form === id) return true;
+  form = id;
+  store.set('form', form);
+  life.morphs = (life.morphs || 0) + 1;
+  retargetForm(id);
+  const f = FORMS.find(x => x.id === id);
+  glowBoost = 1;
+  addRipple(creature.x, creature.y, true);
+  addLog('🎭', '小暖重组了光点，变成「' + f.n + '」的样子', 'grow');
+  showBubble(FORM_GREET[id], 4);
+  queuePhoto('grow', f.icon + ' 变身·' + f.n);
+  announce('小暖变成了' + f.n);
+  sfx('chat'); buzz(12);
+  saveLife();
+  checkAchievements();
+  return true;
+}
+function cycleForm(){
+  const open = FORMS.filter(f => formUnlocked(f.id));
+  if (open.length < 2){ showToast('🔒', '羁绊达到「熟悉」（15）后，小暖才能变成玩偶熊'); return false; }
+  const i = open.findIndex(f => f.id === form);
+  return setForm(open[(i + 1) % open.length].id);
+}
+function renderFormPick(){
+  const box = $id('formpick');
+  box.textContent = '';
+  for (const f of FORMS){
+    const un = formUnlocked(f.id);
+    const b = document.createElement('button');
+    b.className = 'tp-chip' + (f.id === form ? ' on' : '') + (un ? '' : ' lock');
+    b.textContent = (un ? f.icon : '🔒') + ' ' + f.n + (un ? '' : ' · ' + f.d);
+    b.setAttribute('aria-pressed', String(f.id === form));
+    if (un) b.addEventListener('click', () => { setForm(f.id); renderFormPick(); });
+    else b.setAttribute('aria-disabled', 'true');
+    box.appendChild(b);
+  }
+}
+
 /* ---------- Part 11 ②：伙伴小星（羁绊「亲密」解锁的小光鱼，环绕小暖游动） ---------- */
 const COMP_UNLOCK_BOND = 40;
 function compUnlocked(){ return life.bond >= COMP_UNLOCK_BOND; }
 let compOn = store.get('comp', true);
 if (typeof compOn !== 'boolean') compOn = true;
 let compWasLocked = !compUnlocked();
-const comp = { x: W * .6, y: H * .4, ang: Math.random() * Math.PI * 2, trick: 0, trickCd: 0, nibble: 0, trail: [] };
+const comp = { x: W * .6, y: H * .4, ang: Math.random() * Math.PI * 2, trick: 0, trickCd: 0, nibble: 0, trail: [], greet: 0, gm: null };
 function refreshCompBtn(){
   const b = $id('btn-comp');
   if (!b) return;
@@ -2192,24 +2375,185 @@ function stepComp(dt, t){
   if (!compUnlocked() || !compOn) return;
   comp.trickCd = Math.max(0, comp.trickCd - dt);
   if (comp.trick > 0) comp.trick = Math.max(0, comp.trick - dt);
-  comp.ang += dt * (comp.trick > 0 ? 9 : .9);
-  const orbR = creature.R * 1.9 + Math.sin(t * .7) * 8;
-  let tx = creature.x + Math.cos(comp.ang) * orbR;
-  let ty = creature.y + Math.sin(comp.ang) * orbR * .62 - creature.R * .2;
-  /* 偶尔凑过去抢糖粒 / 抚摸时凑热闹 */
-  if (comp.nibble > 0) comp.nibble -= dt;
-  else if (foods.length && Math.random() < dt * .5) comp.nibble = 1.2;
-  if (comp.nibble > 0 && foods.length){ tx = foods[0].x + 14; ty = foods[0].y - 10; }
-  if (petting){ tx = creature.x + creature.R * .9; ty = creature.y - creature.R * .7; }
-  const ce = Math.min(1, dt * 3);
-  comp.x += (tx - comp.x) * ce;
-  comp.y += (ty - comp.y) * ce;
+  if (!greetMove(comp, dt)){
+    comp.ang += dt * (comp.trick > 0 ? 9 : .9);
+    const orbR = creature.R * 1.9 + Math.sin(t * .7) * 8;
+    let tx = creature.x + Math.cos(comp.ang) * orbR;
+    let ty = creature.y + Math.sin(comp.ang) * orbR * .62 - creature.R * .2;
+    /* 偶尔凑过去抢糖粒 / 抚摸时凑热闹 */
+    if (comp.nibble > 0) comp.nibble -= dt;
+    else if (foods.length && Math.random() < dt * .5) comp.nibble = 1.2;
+    if (comp.nibble > 0 && foods.length){ tx = foods[0].x + 14; ty = foods[0].y - 10; }
+    if (petting){ tx = creature.x + creature.R * .9; ty = creature.y - creature.R * .7; }
+    const ce = Math.min(1, dt * 3);
+    comp.x += (tx - comp.x) * ce;
+    comp.y += (ty - comp.y) * ce;
+  }
   comp.trail.push({ x: comp.x, y: comp.y, a: .5 });
   if (comp.trail.length > 14) comp.trail.shift();
   for (const tr of comp.trail) tr.a -= dt * 1.2;
   while (comp.trail.length && comp.trail[0].a <= 0) comp.trail.shift();
 }
 document.getElementById('btn-comp').addEventListener('click', toggleComp);
+
+/* ---------- Part 12 ③：伙伴扩编（小萤萤火虫 + 暖宝迷你水母，与小星同场） ---------- */
+const FIRE_UNLOCK_FEEDS = 80;
+const BABY_UNLOCK_DAYS = 14;
+function fireUnlocked(){ return life.feeds >= FIRE_UNLOCK_FEEDS; }
+function babyUnlocked(){ return ageMs() >= BABY_UNLOCK_DAYS * 86400000; }
+const comps = Object.assign({ fire: true, baby: true }, store.get('comps', {}));
+if (typeof comps.fire !== 'boolean') comps.fire = true;
+if (typeof comps.baby !== 'boolean') comps.baby = true;
+function saveComps(){ store.set('comps', comps); }
+let fireWasLocked = !fireUnlocked(), babyWasLocked = !babyUnlocked();
+const fire = { x: W * .3, y: H * .3, ang: Math.random() * Math.PI * 2, trick: 0, trickCd: 0, perch: 0, perchCd: 10 + Math.random() * 10, nibble: 0, ph: Math.random() * Math.PI * 2, greet: 0, gm: null };
+const baby = { x: W * .4, y: H * .6, trick: 0, trickCd: 0, nibble: 0, ph: Math.random() * Math.PI * 2, greet: 0, gm: null };
+let greetCd = 0;
+/* 打招呼：靠近的两位小伙伴互绕一圈（Part 12 ④） */
+function greetMove(c, dt){
+  if (!(c.greet > 0) || !c.gm) return false;
+  c.greet -= dt;
+  c.gm.ang += dt * 6;
+  c.x = c.gm.x + Math.cos(c.gm.ang) * 26;
+  c.y = c.gm.y + Math.sin(c.gm.ang) * 26;
+  return true;
+}
+function stepGreet(dt){
+  greetCd = Math.max(0, greetCd - dt);
+  if (greetCd > 0) return;
+  const act = [];
+  if (compUnlocked() && compOn) act.push(comp);
+  if (fireUnlocked() && comps.fire) act.push(fire);
+  if (babyUnlocked() && comps.baby) act.push(baby);
+  for (let i = 0; i < act.length; i++)
+    for (let j = i + 1; j < act.length; j++){
+      const a = act[i], b = act[j];
+      if (Math.hypot(a.x - b.x, a.y - b.y) < 70){
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        a.greet = b.greet = 1.3;
+        a.gm = { x: mx, y: my, ang: Math.atan2(a.y - my, a.x - mx) };
+        b.gm = { x: mx, y: my, ang: a.gm.ang + Math.PI };
+        greetCd = 24;
+        addLog('💫', '两个小伙伴碰了碰头，互相绕了一圈打招呼', 'care');
+        return;
+      }
+    }
+}
+function toggleFire(){
+  if (!fireUnlocked()){ showToast('🔒', '累计喂食 80 颗糖后，小萤才会循着甜味飞来'); return false; }
+  comps.fire = !comps.fire;
+  saveComps();
+  if (comps.fire){
+    fire.x = creature.x - creature.R * 2; fire.y = creature.y; fire.perch = 0;
+    addLog('🪰', '小萤飞了回来，光一闪一闪', 'care');
+  }
+  announce(comps.fire ? '伙伴小萤已显示' : '伙伴小萤已隐藏');
+  sfx('boop');
+  return true;
+}
+function toggleBaby(){
+  if (!babyUnlocked()){ showToast('🔒', '陪伴满 14 天后，暖宝才会怯生生地跟上来'); return false; }
+  comps.baby = !comps.baby;
+  saveComps();
+  if (comps.baby){
+    baby.x = creature.x - creature.R * 1.5; baby.y = creature.y + creature.R;
+    addLog('🫧', '暖宝摇摇晃晃地跟了上来', 'care');
+  }
+  announce(comps.baby ? '伙伴暖宝已显示' : '伙伴暖宝已隐藏');
+  sfx('boop');
+  return true;
+}
+function fireTrick(){
+  if (fire.trickCd > 0){ showBubble('（小萤的光要攒一攒…歇一会儿再闪）', 2.5); return false; }
+  fire.trick = 1.6;
+  fire.trickCd = 30;
+  life.bond++;
+  noteDay('y');
+  addRipple(fire.x, fire.y, false);
+  addLog('🪰', '小萤为您连闪了三下，像一句悄悄的摩斯电码', 'care');
+  showBubble('小萤：闪、闪、闪 ✧ 收到啦！', 3);
+  sfx('boop'); buzz(8);
+  checkAchievements();
+  return true;
+}
+function babyTrick(){
+  if (baby.trickCd > 0){ showBubble('（暖宝的泡泡要攒一攒…）', 2.5); return false; }
+  baby.trick = 1.5;
+  baby.trickCd = 30;
+  life.bond++;
+  noteDay('y');
+  if (!REDUCED){
+    for (let i = 0; i < 3; i++)
+      bubbles.push({ x: baby.x + (i - 1) * 9, y: baby.y - 12, r: 3 + i * 1.5, v: 26 + i * 7, ph: Math.random() * 6, wob: 6, a: .35, ttl: 4 });
+  }
+  addRipple(baby.x, baby.y, false);
+  addLog('🫧', '暖宝吐了三个小泡泡，摇摇晃晃地升上去', 'care');
+  showBubble('暖宝：（吐泡泡）啵、啵、啵~', 3);
+  sfx('boop'); buzz(8);
+  checkAchievements();
+  return true;
+}
+function stepFire(dt, t){
+  if (!fireUnlocked() || !comps.fire) return;
+  fire.trickCd = Math.max(0, fire.trickCd - dt);
+  if (fire.trick > 0) fire.trick = Math.max(0, fire.trick - dt);
+  if (greetMove(fire, dt)) return;
+  fire.ang += dt * .55;
+  let tx, ty;
+  if (fire.perch > 0){
+    /* 停在小暖肩上歇一歇 */
+    fire.perch -= dt;
+    tx = creature.x + creature.R * .62; ty = creature.y - creature.R * .55;
+  } else {
+    fire.perchCd -= dt;
+    if (fire.perchCd <= 0){ fire.perch = 5 + Math.random() * 4; fire.perchCd = 14 + Math.random() * 12; }
+    const orbR = creature.R * 2.6 + Math.sin(t * .5 + fire.ph) * 12;
+    tx = creature.x + Math.cos(fire.ang) * orbR;
+    ty = creature.y + Math.sin(fire.ang) * orbR * .7 - creature.R * .3 + Math.sin(t * 1.7 + fire.ph) * 10;
+  }
+  if (fire.nibble > 0) fire.nibble -= dt;
+  else if (foods.length && Math.random() < dt * .4) fire.nibble = 1.1;
+  if (fire.nibble > 0 && foods.length){ fire.perch = 0; tx = foods[0].x - 14; ty = foods[0].y - 12; }
+  const fe = Math.min(1, dt * (fire.perch > 0 ? 4 : 2.4));
+  fire.x += (tx - fire.x) * fe;
+  fire.y += (ty - fire.y) * fe;
+}
+function stepBaby(dt, t){
+  if (!babyUnlocked() || !comps.baby) return;
+  baby.trickCd = Math.max(0, baby.trickCd - dt);
+  if (baby.trick > 0) baby.trick = Math.max(0, baby.trick - dt);
+  if (greetMove(baby, dt)) return;
+  /* 笨拙跟班：滞后追在小暖身后下方 */
+  let tx = creature.x - creature.vx * .12 - creature.R * 1.05;
+  let ty = creature.y - creature.vy * .12 + creature.R * .9 + Math.sin(t * 1.3 + baby.ph) * 8;
+  if (baby.nibble > 0) baby.nibble -= dt;
+  else if (foods.length && Math.random() < dt * .35) baby.nibble = 1.1;
+  if (baby.nibble > 0 && foods.length){ tx = foods[0].x; ty = foods[0].y + 16; }
+  if (petting){ tx = creature.x - creature.R * 1.2; ty = creature.y + creature.R * .6; }
+  tx = Math.max(40, Math.min(W - 40, tx));
+  ty = Math.max(60, Math.min(H - 60, ty));
+  const be = Math.min(1, dt * 1.6);
+  baby.x += (tx - baby.x) * be;
+  baby.y += (ty - baby.y) * be;
+}
+function renderCompRoster(){
+  const box = $id('comproster');
+  box.textContent = '';
+  const rows = [
+    { icon:'✨', n:'小星', d:'羁绊达到「亲密」', un:compUnlocked(), on:compOn, toggle:toggleComp },
+    { icon:'🪰', n:'小萤', d:'累计喂食 80 颗糖', un:fireUnlocked(), on:comps.fire, toggle:toggleFire },
+    { icon:'🫧', n:'暖宝', d:'陪伴满 14 天', un:babyUnlocked(), on:comps.baby, toggle:toggleBaby }
+  ];
+  for (const r of rows){
+    const b = document.createElement('button');
+    b.className = 'tp-chip' + (r.un && r.on ? ' on' : '') + (r.un ? '' : ' lock');
+    b.textContent = (r.un ? r.icon : '🔒') + ' ' + r.n + (r.un ? (r.on ? ' · 在身边' : ' · 休息中') : ' · ' + r.d);
+    b.setAttribute('aria-pressed', String(r.un && r.on));
+    if (r.un) b.addEventListener('click', () => { r.toggle(); renderCompRoster(); });
+    else b.setAttribute('aria-disabled', 'true');
+    box.appendChild(b);
+  }
+}
 
 /* ---------- Part 11 ③：节日彩蛋（跨年/圣诞/情人节/万圣，限定漂浮 + 每日一次问候） ---------- */
 function festivalOf(t){
@@ -2430,6 +2774,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'g') openAlbum();
   else if (k === 'x') startStarGame();
   else if (k === 'y') toggleComp();
+  else if (k === 'm') cycleForm();
   else if (k === 'a') openAbout();
   else if (k === 't') toggleTheme();
   else if (k === 's') toggleSound();
@@ -2668,7 +3013,17 @@ function step(dt){
     p.ox += p.vx * dt; p.oy += p.vy * dt;
     p.ox *= Math.max(0, 1 - dt * 2.8);
     p.oy *= Math.max(0, 1 - dt * 2.8);
+    p.m += (p.mT - p.m) * Math.min(1, dt * (2.2 + p.ts * .8));   /* 变形重组（每颗粒子速率略异，天然错落） */
   }
+
+  /* 玩偶形态：混合权重 / 水母自转 / 抚摸压扁 / 兔蹦跳（Part 12 ①） */
+  formMix += ((form === 'jelly' ? 0 : 1) - formMix) * Math.min(1, dt * 2.2);
+  if (form === 'jelly' && formMix < .05 && !REDUCED) spinAng += dt * .14;
+  squash += (((petting && formMix > .5) ? 1 : 0) - squash) * Math.min(1, dt * 6);
+  if (form === 'bunny' && !sleeping && !REDUCED){
+    if (hopT > 0) hopT = Math.max(0, hopT - dt);
+    else { hopCd -= dt; if (hopCd <= 0){ hopT = .6; hopCd = 8 + Math.random() * 10; } }
+  } else hopT = 0;
 
   if (!REDUCED){
     for (const d of dust){
@@ -2678,7 +3033,9 @@ function step(dt){
       if (d.x < -8) d.x = W + 8;
       if (d.x > W + 8) d.x = -8;
     }
-    for (const b of bubbles){
+    for (let bi = bubbles.length - 1; bi >= 0; bi--){
+      const b = bubbles[bi];
+      if (b.ttl !== undefined){ b.ttl -= dt; if (b.ttl <= 0){ bubbles.splice(bi, 1); continue; } }
       b.y -= b.v * dt * (sleeping ? .45 : 1);
       b.x += Math.sin(t * .8 + b.ph) * b.wob * dt;
       if (b.y < -10){ b.y = H + 10; b.x = Math.random() * W; }
@@ -2836,8 +3193,11 @@ function step(dt){
   }
   if (toyExcite > 0) toyExcite = Math.max(0, toyExcite - dt);
 
-  /* 伙伴小星环绕 + 每日捕星（Part 11 ②⑤） */
+  /* 伙伴小星环绕 + 小萤/暖宝 + 打招呼 + 每日捕星（Part 11 ②⑤ / Part 12 ③④） */
   stepComp(dt, t);
+  stepFire(dt, t);
+  stepBaby(dt, t);
+  stepGreet(dt);
   stepStarGame(dt, t);
 
   /* 自主小心思：闲置冒想法 + 开心扭动 + 休眠哈欠（Part 8） */
@@ -3018,17 +3378,23 @@ function draw(){
   const pulse = (1 + (REDUCED ? .02 : .07) * hb) * breathe;
   const R = creature.R * pulse;
   const cx = creature.x + (wiggle > 0 ? Math.sin(t * 30) * R * .05 * wiggle : 0), cy = creature.y;
-  const rot = REDUCED ? 0 : t * .14;
+  const rot = REDUCED ? 0 : spinAng;
   const cosR = Math.cos(rot), sinR = Math.sin(rot);
   const startled = creature.startle;
   const DIM = vital.dim + glowBoost * .25;
   const sleeping = vital.mood === 'sleeping';
+  /* 玩偶形态：动作节奏 + 软绵压扁（Part 12 ①） */
+  const fm = formMotion(t);
+  const ccx = cx + fm.dx * R, ccy = cy + fm.dy * R;
+  const cosT = Math.cos(fm.tilt), sinT = Math.sin(fm.tilt);
+  const sqX = 1 + .07 * squash, sqY = 1 - .1 * squash;
+  const fmeta = FORM_META[form];
 
-  drawSprite(SPRITES.halo, cx, cy, R * 5.2, ((theme === 'dark' ? .16 : .1) + .08 * hb + glowBoost * .12) * DIM);
+  drawSprite(SPRITES.halo, ccx, ccy, R * 5.2, ((theme === 'dark' ? .16 : .1) + .08 * hb + glowBoost * .12) * DIM);
   /* 情绪光晕：随情绪变色 + 心跳呼吸 */
   const moodSprite = SPRITES.moodHalo[vital.mood] || SPRITES.halo;
   const haloBreath = 1 + (REDUCED ? .03 : .1) * hb;
-  drawSprite(moodSprite, cx, cy, R * 6.4 * haloBreath, ((theme === 'dark' ? .12 : .08) + .06 * hb) * DIM);
+  drawSprite(moodSprite, ccx, ccy, R * 6.4 * haloBreath, ((theme === 'dark' ? .12 : .08) + .06 * hb) * DIM);
   /* 指针尾迹微光（低性能档跳过） */
   if (perf.level < 2){
     for (const w of wake){
@@ -3041,36 +3407,70 @@ function draw(){
     const p = core[i];
     const rx = p.hx * cosR - p.hz * sinR;
     const rz = p.hx * sinR + p.hz * cosR;
-    const depth = .62 + .38 * (rz * .5 + .5);
-    const x = cx + rx * R + p.ox;
-    const y = cy + p.hy * R + p.oy;
+    const m = p.m;
+    let X = rx * (1 - m) + p.fx * m;
+    let Y = p.hy * (1 - m) + p.fy * m;
+    const Z = rz * (1 - m) + p.fz * m;
+    if (m > .01 && p.tag === 'ear'){
+      /* 兔耳绕耳根垂动 */
+      const bx = p.side * .2, by = -.54, aa = fm.ear * p.side;
+      const ddx = X - bx, ddy = Y - by;
+      X = bx + ddx * Math.cos(aa) - ddy * Math.sin(aa);
+      Y = by + ddx * Math.sin(aa) + ddy * Math.cos(aa);
+    } else if (m > .01 && p.tag === 'flip'){
+      /* 企鹅鳍翅随摆步轻扑 */
+      const bx = p.side * .5, by = -.2, aa = fm.tilt * 1.5 * p.side;
+      const ddx = X - bx, ddy = Y - by;
+      X = bx + ddx * Math.cos(aa) - ddy * Math.sin(aa);
+      Y = by + ddx * Math.sin(aa) + ddy * Math.cos(aa);
+    }
+    if (m > .01 && !REDUCED){
+      /* 绒毛微颤：边缘粒子抖得更明显 */
+      const fl = m * (p.edge ? .014 : .006) * Math.sin(t * (2 + p.ts) + p.tw);
+      X += fl; Y += fl * .7;
+    }
+    const X2 = (X * cosT - Y * sinT) * sqX;
+    const Y2 = (X * sinT + Y * cosT) * sqY;
+    const depth = .62 + .38 * (Z * .5 + .5);
+    const x = ccx + X2 * R + p.ox;
+    const y = ccy + Y2 * R + p.oy;
     const twinkle = .55 + .45 * Math.sin(t * p.ts + p.tw);
     const a = depth * twinkle * (theme === 'dark' ? .5 : .42) * (1 - startled * .3) * DIM;
     drawSprite(SPRITES.core[p.ci], x, y, p.sz * R * .16 * depth * (1 + .3 * hb), a);
   }
 
-  const segStep = perf.level >= 2 ? 2 : 1;
-  for (const s of strands){
-    const bx = cx + s.base * R * .78;
-    const by = cy + R * .52;
-    for (let j = 0; j < SEG; j += segStep){
-      const f = j / SEG;
-      const sway = Math.sin(t * s.sp + s.ph + j * .38) * R * .22 * f;
-      /* 拖曳滞后：越靠末端越被游动方向甩在身后 */
-      const tx = Math.max(-R * .6, Math.min(R * .6, creature.vx * f * f * .05));
-      const ty = Math.max(-R * .6, Math.min(R * .6, creature.vy * f * f * .05));
-      const x = bx + sway + Math.sin(t * .5 + s.ph) * R * .06 - tx;
-      const y = by + j * R * .092 * (1 + .06 * Math.sin(t * 1.1 + s.ph)) - ty;
-      const a = (1 - f) * (theme === 'dark' ? .34 : .3) * (.7 + .3 * hb) * DIM;
-      drawSprite(SPRITES.core[s.ci], x, y, R * .11 * (1 - f * .6), a);
+  /* 触须：只属于水母本体，变形时淡出（Part 12 ①） */
+  if (formMix < .97){
+    const segStep = perf.level >= 2 ? 2 : 1;
+    for (const s of strands){
+      const bx = cx + s.base * R * .78;
+      const by = cy + R * .52;
+      for (let j = 0; j < SEG; j += segStep){
+        const f = j / SEG;
+        const sway = Math.sin(t * s.sp + s.ph + j * .38) * R * .22 * f;
+        /* 拖曳滞后：越靠末端越被游动方向甩在身后 */
+        const tx = Math.max(-R * .6, Math.min(R * .6, creature.vx * f * f * .05));
+        const ty = Math.max(-R * .6, Math.min(R * .6, creature.vy * f * f * .05));
+        const x = bx + sway + Math.sin(t * .5 + s.ph) * R * .06 - tx;
+        const y = by + j * R * .092 * (1 + .06 * Math.sin(t * 1.1 + s.ph)) - ty;
+        const a = (1 - f) * (theme === 'dark' ? .34 : .3) * (.7 + .3 * hb) * DIM * (1 - formMix);
+        drawSprite(SPRITES.core[s.ci], x, y, R * .11 * (1 - f * .6), a);
+      }
     }
   }
 
-  drawSprite(SPRITES.nucleus, cx, cy - R * .06, R * (.62 + .3 * hb + glowBoost * .25), (theme === 'dark' ? .85 : .6) * DIM);
-  drawSprite(SPRITES.core[3], cx, cy - R * .06, R * (.34 + .22 * hb), .5 * DIM);
+  /* 心跳光核：水母在中心，玩偶在胸口（Part 12 ②） */
+  const nx = ccx + fmeta.heart.x * R * formMix;
+  const ny = ccy + (fmeta.heart.y * formMix + (-.06) * (1 - formMix)) * R;
+  const nScale = 1 - .35 * formMix;
+  drawSprite(SPRITES.nucleus, nx, ny, R * (.62 + .3 * hb + glowBoost * .25) * nScale, (theme === 'dark' ? .85 : .6) * DIM);
+  drawSprite(SPRITES.core[3], nx, ny, R * (.34 + .22 * hb) * nScale, .5 * DIM);
 
-  /* 脸孔：眼睛 + 嘴，随情绪/眨眼/视线/受惊（Part 8） */
-  drawFace(cx, cy, R, DIM, sleeping);
+  /* 脸孔：水母在中心，玩偶移到头部（Part 8 / Part 12 ①） */
+  const fcx = ccx + fmeta.face.x * R * formMix;
+  const fcy = ccy + fmeta.face.y * R * formMix;
+  const fR = R * (1 - formMix + fmeta.face.r * formMix);
+  drawFace(fcx, fcy, fR, DIM, sleeping);
 
   /* 飞行中的糖 */
   for (const f of foods){
@@ -3095,6 +3495,31 @@ function draw(){
     drawSprite(SPRITES.core[2], comp.x - Math.cos(dir) * 11, comp.y - Math.sin(dir) * 11, 12, .8);
     drawSprite(SPRITES.core[0], comp.x, comp.y, 22 * wob, .95);
     drawSprite(SPRITES.nucleus, comp.x + Math.cos(dir) * 4, comp.y + Math.sin(dir) * 4, 8, 1);
+  }
+
+  /* 伙伴小萤：明灭萤火虫，把戏时连闪三下（Part 12 ③④） */
+  if (fireUnlocked() && comps.fire){
+    const fa = fire.trick > 0 ? (Math.sin(t * 18) > 0 ? 1 : .15) : (.25 + .75 * Math.max(0, Math.sin(t * 1.4 + fire.ph)));
+    drawSprite(SPRITES.halo, fire.x, fire.y, 34, .3 * fa * DIM);
+    drawSprite(SPRITES.gold, fire.x, fire.y, 16, .9 * fa);
+    drawSprite(SPRITES.nucleus, fire.x, fire.y, 6, fa);
+  }
+
+  /* 伙伴暖宝：迷你小水母跟班（Part 12 ③） */
+  if (babyUnlocked() && comps.baby){
+    const br = creature.R * .3 * (1 + .06 * hb);
+    const bw = baby.trick > 0 ? 1.2 : 1;
+    drawSprite(SPRITES.halo, baby.x, baby.y, br * 4, .25 * DIM);
+    for (let k = 0; k < 5; k++){
+      const a2 = t * .8 + k / 5 * Math.PI * 2;
+      drawSprite(SPRITES.core[k % 4], baby.x + Math.cos(a2) * br * .6, baby.y + Math.sin(a2) * br * .5, br * .8 * bw, .7);
+    }
+    drawSprite(SPRITES.nucleus, baby.x, baby.y, br * .7, .9);
+    for (let k = -1; k <= 1; k++){
+      const sx2 = baby.x + k * br * .5 + Math.sin(t * 2 + k) * 2;
+      drawSprite(SPRITES.core[2], sx2, baby.y + br * .9, br * .3, .5);
+      drawSprite(SPRITES.core[2], sx2 + Math.sin(t * 2.4 + k) * 3, baby.y + br * 1.4, br * .22, .35);
+    }
   }
 
   /* 每日捕星：坠落的流星（Part 11 ⑤） */
