@@ -132,7 +132,7 @@ function tap(x, y) { downs[0]({ clientX: x, clientY: y }); ups[0](); }
 ok(A.els['bubble'].classList.contains('show'), 'bubble shown at birth');
 
 /* --- 回归（Part 1+2） --- */
-ok(R('VERSION') === '0.9.0', 'version 0.9.0');
+ok(R('VERSION') === '1.0.0', 'version 1.0.0');
 ok(R('core.length') === 760, 'core 760');
 ok(R('dust.length') === 64, 'dust 64');
 ok(R('strands.length') === 7, 'strands 7');
@@ -354,11 +354,11 @@ ok(A.els['chatbox'].hidden === true, 'esc closes chat');
 /* --- 编年史面板 --- */
 A.listeners['btn-log:click'][0]();
 ok(A.els['logov'].hidden === false, 'log opens');
-ok(A.els['loglist'].children.length === R('logArr.length'), 'log rows rendered');
+ok(A.els['loglist'].children.length === R('logArr.length') + 1, 'log rows rendered (+day header)');
 A.listeners['logclose:click'][0]();
 ok(A.els['logov'].hidden === true, 'log closes');
-R('for(let i=0;i<70;i++) addLog("✨","测试"+i)');
-ok(R('logArr.length') === 60, 'log cap 60');
+R('for(let i=0;i<250;i++) addLog("✨","测试"+i)');
+ok(R('logArr.length') === 200, 'log cap 200');
 
 /* --- 关于生命 --- */
 A.listeners['btn-about:click'][0]();
@@ -653,7 +653,7 @@ const P = boot({});
 ok(!P.err, 'P: boots' + (P.err ? ' -> ' + P.err.message : ''));
 const PR = P.R;
 const sd = PR('buildSaveData()');
-ok(sd.app === 'digital-life' && sd.version === '0.9.0', 'J: save app/version');
+ok(sd.app === 'digital-life' && sd.version === '1.0.0', 'J: save app/version');
 ok(sd.life && Array.isArray(sd.log) && sd.ach && typeof sd.theme === 'string' && typeof sd.sound === 'boolean', 'J: save shape');
 ok(PR('validateSaveData(buildSaveData())') === true, 'J: validate own save');
 ok(PR('validateSaveData(null)') === false, 'J: validate null');
@@ -694,21 +694,21 @@ QR('logArr.length = 0');
 QR('addLog("🍭","成就A","ach"); addLog("💞","羁绊B","bond"); addLog("🍬","互动C","care"); addLog("💬","对话D","chat"); addLog("🌱","成长E","grow"); addLog("🚪","探望F","visit"); addLog("✨","其他G")');
 ok(QR('logArr.length') === 7, 'J: seeded 7 logs');
 QR('renderLog("all")');
-ok(Q.els['loglist'].children.length === 7, 'J: filter all 7');
+ok(Q.els['loglist'].children.length === 8, 'J: filter all 7+header');
 QR('renderLog("ach")');
-ok(Q.els['loglist'].children.length === 1 && QR('logFilter') === 'ach', 'J: filter ach 1');
+ok(Q.els['loglist'].children.length === 2 && QR('logFilter') === 'ach', 'J: filter ach 1+header');
 QR('renderLog("care")');
-ok(Q.els['loglist'].children.length === 1, 'J: filter care 1');
+ok(Q.els['loglist'].children.length === 2, 'J: filter care 1+header');
 QR('renderLog("chat")');
-ok(Q.els['loglist'].children.length === 1, 'J: filter chat 1');
+ok(Q.els['loglist'].children.length === 2, 'J: filter chat 1+header');
 QR('renderLog("other")');
-ok(Q.els['loglist'].children.length === 1, 'J: filter other 1');
+ok(Q.els['loglist'].children.length === 2, 'J: filter other 1+header');
 QR('logArr.length = 0; addLog("🍬","仅互动","care"); renderLog("ach")');
 ok(Q.els['loglist'].children.length === 1 && String(Q.els['loglist'].children[0].textContent).includes('这一类'), 'J: empty filter placeholder');
 Q.listeners['btn-log:click'][0]();
 ok(QR('logFilter') === 'all', 'J: log open resets all');
 ok(Q.els['logfilter'].children.length === 7, 'J: log chips 7');
-ok(Q.els['loglist'].children.length === QR('logArr.length'), 'J: log open renders all');
+ok(Q.els['loglist'].children.length === QR('logArr.length') + 1, 'J: log open renders all+header');
 
 /* ================= Phase K：第四轮 体验与性能 ================= */
 /* ⑬ 自适应 LOD */
@@ -1173,6 +1173,239 @@ ok(AMB9R.R('amb.on') === true, 'M: reduced amb on by default');
 let sc9 = null;
 try { MR('drawShareCard()'); sc9 = true; } catch (e) { sc9 = false; }
 ok(sc9, 'M: share card with ambience');
+
+/* ================= Phase N：第七轮 v1.0.0 记录深化 ================= */
+/* ① 成长相册（专用实例：createElement 补丁提供 toDataURL） */
+const N1 = boot({});
+const N1R = N1.R;
+ok(!N1.err, 'N: album instance boots' + (N1.err ? ' -> ' + N1.err.message : ''));
+N1R(`(() => { const orig = document.createElement; document.createElement = (tag) => { const el = orig(tag); el.toDataURL = () => 'data:image/jpeg;base64,TEST'; return el; }; })()`);
+ok(N1R('ALBUM_MAX') === 24, 'N: album cap 24');
+ok(N1R('ALBUM_BYTES_MAX') === 1200000, 'N: album bytes guard');
+ok(N1R('album.length') === 0, 'N: album empty before first frame');
+ok(N1R('pendingShots.length') === 2, 'N: birth + born-achievement photos queued');
+N1.frames(2);
+ok(N1R('album.length') === 2 && N1R('pendingShots.length') === 0, 'N: queued photos flushed after draw');
+ok(N1R('album.some(p=>p.cat==="grow"&&String(p.label).includes("诞生"))'), 'N: birth photo label');
+ok(String(N1R('album[0].img')).indexOf('data:image') === 0, 'N: photo is dataURL');
+ok(JSON.parse(N1.storage.get('ember_album')).length === 2, 'N: album persisted');
+N1.listeners['btn-shot:click'][0]();
+ok(N1R('album.length') === 3 && N1R('album[0].cat') === 'manual', 'N: manual shot newest first');
+N1.listeners['btn-album:click'][0]();
+ok(N1.els['albumov'].hidden === false, 'N: album opens');
+ok(N1.els['albumgrid'].children.length === 3, 'N: grid renders 3 cards');
+ok(String(N1.els['albummeta'].textContent).includes('3 / 24'), 'N: album meta count');
+ok(N1.els['albumgrid'].children[0].children.length === 2, 'N: card = img + caption');
+ok(String(N1.els['albumgrid'].children[0].children[1].textContent).includes('手动拍照'), 'N: card caption label');
+N1R('openPhoto(0)');
+ok(N1.els['albumview'].hidden === false && N1.els['albumgrid'].hidden === true, 'N: single photo view');
+ok(N1.els['albumimg'].src === N1R('album[0].img'), 'N: enlarged img src');
+N1.listeners['albumback:click'][0]();
+ok(N1.els['albumview'].hidden === true && N1.els['albumgrid'].hidden === false, 'N: back to grid');
+const kdN = N1.docListeners['keydown'][0];
+N1R('openPhoto(0)');
+kdN({ key: 'Escape' });
+ok(N1.els['albumview'].hidden === true && N1.els['albumov'].hidden === false, 'N: esc closes photo first');
+kdN({ key: 'Escape' });
+ok(N1.els['albumov'].hidden === true, 'N: esc closes album');
+kdN({ key: 'g' });
+ok(N1.els['albumov'].hidden === false, 'N: G key opens album');
+const feedsBeforeN = N1R('life.feeds');
+kdN({ key: 'f' });
+ok(N1R('life.feeds') === feedsBeforeN, 'N: letters blocked while album open');
+kdN({ key: 'Escape' });
+N1R('for(let i=0;i<30;i++) capturePhoto("manual","m"+i)');
+ok(N1R('album.length') === 24, 'N: trim to 24');
+N1R('album.push({t:1,cat:"grow",label:"old milestone",img:"data:image/jpeg;base64,X"})');
+N1R('capturePhoto("manual","newest")');
+ok(N1R('album.length') === 24 && N1R('album.some(p=>p.label==="old milestone")'), 'N: evict oldest manual before milestone');
+N1R('album.forEach(p=>p.img="data:image/jpeg;base64,"+"x".repeat(60000))');
+N1R('capturePhoto("manual","big")');
+ok(N1R('albumBytes()') <= N1R('ALBUM_BYTES_MAX') && N1R('album.length') < 24, 'N: bytes guard trims');
+const sdN1 = N1R('buildSaveData()');
+ok(Array.isArray(sdN1.album) && sdN1.album.length === N1R('album.length'), 'N: save includes album');
+const restoreN1 = { app: 'digital-life', version: '1.0.0', exportedAt: FIXED,
+  life: { bond: 1, energy: 50 }, log: [],
+  album: [{ t: FIXED, cat: 'grow', label: '甲', img: 'data:image/jpeg;base64,A' },
+          { t: FIXED, cat: 'manual', label: '乙', img: 'data:image/jpeg;base64,B' },
+          { t: 'bad', label: 5 }] };
+ok(N1R('applySaveData(' + JSON.stringify(restoreN1) + ')') === true, 'N: apply with album ok');
+ok(N1R('album.length') === 2 && N1R('album[1].label') === '乙', 'N: album restored, invalid dropped');
+/* 无 toDataURL 环境优雅降级 */
+const N0 = boot({});
+ok(!N0.err, 'N: headless-no-capture boots');
+N0.frames(2);
+ok(N0.R('album.length') === 0, 'N: birth photo degrades headless');
+ok(N0.R('capturePhoto("manual","x")') === false, 'N: capturePhoto false headless');
+N0.listeners['btn-shot:click'][0]();
+ok(String(N0.els['toast'].textContent).includes('拍照失败'), 'N: shot failure toast');
+ok(N0.R('album.length') === 0, 'N: failed shot not stored');
+
+/* ② 陪伴回顾：日记账 + 故事 + 热力图 + 年度卡 */
+const N2 = boot({});
+const N2R = N2.R;
+ok(!N2.err, 'N: story instance boots');
+const tk2 = N2R('todayKey');
+ok(N2R('dayStats[todayKey].v') === 1, 'N: boot visit noted');
+N2R('feed()');
+N2.frames(600); /* 糖粒飞抵吸收后才计 feeds/noteDay('f') */
+ok(N2R('dayStats[todayKey].f') === 1, 'N: feed noted');
+N2R('petOnce()');
+ok(N2R('dayStats[todayKey].p') === 1, 'N: pet noted');
+N2.els['chatin'].value = '你好';
+N2.listeners['chatform:submit'][0]({ preventDefault() {} });
+ok(N2R('dayStats[todayKey].c') === 1, 'N: chat noted');
+const cx2 = N2R('creature.x'), cy2 = N2R('creature.y');
+N2.listeners['life:pointerdown'][0]({ clientX: cx2, clientY: cy2 });
+N2.listeners['life:pointerup'][0]();
+ok(N2R('dayStats[todayKey].k') === 1, 'N: poke noted');
+N2R('toy.active = true; toyCatch()');
+ok(N2R('dayStats[todayKey].y') === 1, 'N: play noted');
+ok(JSON.parse(N2.storage.get('ember_days'))[tk2].f === 1, 'N: days persisted');
+N2R('for(let i=1;i<=400;i++){ const k=dayKey(now()-i*86400000); dayStats[k]={f:1,p:0,c:0,k:0,y:0,v:1}; } pruneDays()');
+ok(N2R('Object.keys(dayStats).length') <= 366, 'N: days pruned to 366');
+const st2 = N2R('storyStats()');
+ok(st2.acts === N2R('life.feeds + life.pets + life.chats + life.pokes + life.plays'), 'N: story acts sum');
+ok(typeof st2.days === 'number' && typeof st2.best === 'number', 'N: story stats shape');
+N2.listeners['btn-about:click'][0]();
+ok(String(N2.els['storybox'].textContent).includes('陪伴') && String(N2.els['storybox'].textContent).includes('累计互动'), 'N: story box rendered');
+ok(String(N2.els['storytimeline'].textContent).length > 0, 'N: story timeline rendered');
+const hd2 = N2R('heatData()');
+ok(hd2.length === 364, 'N: heatmap 364 days');
+ok(hd2[363].key === tk2, 'N: heatmap ends today');
+N2R('dayStats[todayKey] = {f:0,p:0,c:0,k:0,y:0,v:1}');
+ok(N2R('heatData()[363].lvl') === 1, 'N: heat level 1 (n=1)');
+N2R('dayStats[todayKey].v = 3');
+ok(N2R('heatData()[363].lvl') === 2, 'N: heat level 2 (n=3)');
+N2R('dayStats[todayKey].v = 6');
+ok(N2R('heatData()[363].lvl') === 3, 'N: heat level 3 (n=6)');
+N2R('dayStats[todayKey].v = 10');
+ok(N2R('heatData()[363].lvl') === 4, 'N: heat level 4 (n=10)');
+let heatOk = true, yearOk = true;
+try { N2R('drawHeatmap()'); } catch (e) { heatOk = false; }
+try { N2R('drawYearCard()'); } catch (e) { yearOk = false; }
+ok(heatOk, 'N: drawHeatmap no throw');
+ok(yearOk, 'N: drawYearCard no throw');
+ok(N2R('yearCardPNG()') === false, 'N: year PNG degrades headless');
+N2.listeners['btn-year:click'][0]();
+ok(String(N2.els['toast'].textContent).includes('失败'), 'N: year failure toast');
+const sdN2 = N2R('buildSaveData()');
+ok(sdN2.days && typeof sdN2.days === 'object', 'N: save includes days');
+const restoreN2 = { app: 'digital-life', version: '1.0.0', exportedAt: FIXED,
+  life: { bond: 1, energy: 50 }, log: [], days: { '2026-12-24': { f: 2, v: 1 } } };
+N2R('applySaveData(' + JSON.stringify(restoreN2) + ')');
+ok(N2R('dayStats["2026-12-24"].f') === 2 && N2R('dayStats["2026-12-24"].p') === 0, 'N: days restored with defaults');
+
+/* ③ 编年史增强：搜索 + 日期分组 + 那年今天 + txt 导出 */
+const N3 = boot({});
+const N3R = N3.R;
+ok(!N3.err, 'N: log instance boots');
+N3R('logArr.length = 0; addLog("🍎","苹果红了","care"); addLog("🍬","糖果甜甜","care"); addLog("🍎","苹果派","chat")');
+N3.els['logsearch'].value = '苹果';
+N3.listeners['logsearch:input'][0]({ target: N3.els['logsearch'] });
+ok(N3R('logQuery') === '苹果', 'N: query set');
+ok(N3.els['loglist'].children.length === 3, 'N: search 2 rows + header');
+N3.els['logsearch'].value = '不存在的词';
+N3.listeners['logsearch:input'][0]({ target: N3.els['logsearch'] });
+ok(N3.els['loglist'].children.length === 1 && String(N3.els['loglist'].children[0].textContent).includes('没有找到'), 'N: search empty placeholder');
+N3.listeners['btn-log:click'][0]();
+ok(N3R('logQuery') === '' && N3.els['logsearch'].value === '', 'N: openLog resets query');
+N3R('logArr.length = 0');
+N3R('logArr.push({t:' + FIXED + ',icon:"✨",text:"今天事",cat:"visit"})');
+N3R('logArr.push({t:' + (FIXED - 86400000) + ',icon:"✨",text:"昨天事",cat:"visit"})');
+N3R('logArr.push({t:' + (FIXED - 3 * 86400000) + ',icon:"✨",text:"前天事",cat:"visit"})');
+N3R('renderLog("all")');
+const heads3 = N3.els['loglist'].children.filter(c => c.className === 'log-day').map(c => String(c.textContent));
+ok(heads3.length === 3, 'N: 3 day headers');
+ok(heads3[0] === '今天' && heads3[1] === '昨天' && heads3[2] === '12 月 22 日', 'N: day labels today/yesterday/date');
+const oldTs = new RealDate(2025, 11, 25, 10, 0, 0).getTime();
+N3R('logArr.push({t:' + oldTs + ',icon:"🌟",text:"去年今天的事",cat:"grow"})');
+N3R('renderLog("all")');
+const heads3b = N3.els['loglist'].children.filter(c => c.className === 'log-day').map(c => String(c.textContent));
+ok(heads3b[3] === '2025 年 12 月 25 日', 'N: cross-year header');
+N3.listeners['btn-log:click'][0]();
+ok(N3.els['logretro'].hidden === false && String(N3.els['logretro'].textContent).includes('那年今天'), 'N: retro banner shown');
+ok(String(N3.els['logretro'].textContent).includes('去年今天的事'), 'N: retro content');
+N3R('logArr.length = 0');
+N3.listeners['btn-log:click'][0]();
+ok(N3.els['logretro'].hidden === true, 'N: retro hidden without match');
+ok(N3R('exportLogTxt()') === false, 'N: log txt degrades headless (no Blob)');
+N3.listeners['btn-logtxt:click'][0]();
+ok(String(N3.els['toast'].textContent).includes('导出失败'), 'N: log txt failure toast');
+const bigLog = [];
+for (let i = 0; i < 250; i++) bigLog.push({ t: FIXED, icon: '✨', text: 'x' + i });
+const restoreN3 = { app: 'digital-life', version: '1.0.0', exportedAt: FIXED,
+  life: { bond: 1, energy: 50 }, log: bigLog };
+N3R('applySaveData(' + JSON.stringify(restoreN3) + ')');
+ok(N3R('logArr.length') === 200, 'N: import log capped 200');
+
+/* ④ 时光胶囊 */
+const N4 = boot({});
+const N4R = N4.R;
+ok(!N4.err, 'N: caps instance boots');
+ok(N4R('CAPS_MAX') === 12 && N4R('caps.length') === 0, 'N: caps empty, cap 12');
+ok(N4R('sealCapsule()') === false, 'N: empty letter rejected');
+N4.els['capin'].value = '给未来的信';
+N4.els['capsel'].value = '7';
+ok(N4R('sealCapsule()') === true, 'N: seal 7d ok');
+ok(N4R('caps.length') === 1 && N4R('caps[0].openAt') === FIXED + 7 * 86400000, 'N: openAt = +7d');
+ok(N4.els['capin'].value === '', 'N: input cleared after seal');
+ok(JSON.parse(N4.storage.get('ember_caps')).length === 1, 'N: caps persisted');
+ok(N4R('logArr.some(e=>String(e.text).includes("时光胶囊"))'), 'N: seal logged');
+N4.listeners['btn-about:click'][0]();
+ok(String(N4.els['capcount'].textContent).includes('1 / 12'), 'N: cap count rendered');
+const capCard = N4.els['caplist'].children[0];
+ok(String(capCard.children[0].textContent).includes('🔒') && String(capCard.children[0].textContent).includes('7 天'), 'N: sealed countdown only');
+ok(capCard.children.length === 1 && !String(capCard.children[0].textContent).includes('给未来的信'), 'N: sealed content hidden');
+N4R('while(caps.length<12) caps.push({id:"x"+caps.length,text:"t",sealedAt:now(),openAt:now()+86400000,openedAt:null})');
+N4.els['capin'].value = '第十三封';
+ok(N4R('sealCapsule()') === false, 'N: cap full rejected');
+N4R('caps.length = 0');
+N4.els['capsel'].value = 'custom';
+N4.listeners['capsel:change'][0]();
+ok(N4.els['capdate'].hidden === false, 'N: custom shows date input');
+N4.els['capdate'].value = '';
+N4.els['capin'].value = '自定义';
+ok(N4R('sealCapsule()') === false, 'N: custom empty date rejected');
+N4.els['capdate'].value = '2020-01-01';
+ok(N4R('sealCapsule()') === false, 'N: past date rejected');
+N4.els['capdate'].value = '2027-01-01';
+ok(N4R('sealCapsule()') === true && N4R('caps[0].openAt') === new RealDate('2027-01-01T09:00:00').getTime(), 'N: custom date 09:00');
+N4.els['capsel'].value = '7';
+N4.listeners['capsel:change'][0]();
+ok(N4.els['capdate'].hidden === true, 'N: non-custom hides date input');
+N4R('caps.length = 0');
+N4.els['capsel'].value = 'bday';
+N4.els['capin'].value = '生日信';
+ok(N4R('sealCapsule()') === true && N4R('caps[0].openAt') === new RealDate(2027, 11, 25, 9, 0, 0).getTime(), 'N: bday = next birthday 09:00');
+N4R('caps[0].openAt = now() - 1000');
+ok(N4R('checkCapsules()') === true, 'N: due capsule opens');
+ok(N4R('caps[0].openedAt') === FIXED, 'N: openedAt stamped');
+ok(N4R('glowBoost') > 0 && N4R('pendingShots.length') >= 1, 'N: ceremony glow + photo');
+ok(N4R('logArr.some(e=>String(e.text).includes("开启"))'), 'N: opening logged');
+N4R('renderCaps()');
+const openCard = N4.els['caplist'].children[0];
+ok(String(openCard.children[0].textContent).includes('已开启'), 'N: opened card header');
+ok(openCard.children.length === 2 && String(openCard.children[1].textContent).includes('生日信'), 'N: opened content revealed');
+N4R('caps.push({id:"due2",text:"第二封",sealedAt:now()-9000,openAt:now()-1,openedAt:null})');
+N4.frames(70);
+ok(N4R('caps[1].openedAt') === FIXED, 'N: step timer auto-opens');
+const N5 = boot({ 'ember_caps': JSON.stringify([{ id: 'old', text: '旧信', sealedAt: FIXED - 8 * 86400000, openAt: FIXED - 1000, openedAt: null }]) });
+ok(!N5.err && N5.R('caps[0].openedAt') === FIXED, 'N: boot opens due capsule');
+const sdN4 = N4R('buildSaveData()');
+ok(Array.isArray(sdN4.caps) && sdN4.caps.length === 2, 'N: save includes caps');
+const restoreN4 = { app: 'digital-life', version: '1.0.0', exportedAt: FIXED,
+  life: { bond: 1, energy: 50 }, log: [],
+  caps: [{ id: 'a', text: '已开', sealedAt: FIXED - 9000, openAt: FIXED - 1000, openedAt: FIXED },
+         { id: 'b', text: '未开', sealedAt: FIXED, openAt: FIXED + 86400000, openedAt: null },
+         { text: 5, openAt: 'bad' }] };
+N4R('applySaveData(' + JSON.stringify(restoreN4) + ')');
+ok(N4R('caps.length') === 2 && N4R('caps[0].openedAt') === FIXED && N4R('caps[1].openedAt') === null, 'N: caps restored, invalid dropped');
+N4R('document.activeElement = {tagName:"SELECT"}');
+const kdN4 = N4.docListeners['keydown'][0];
+kdN4({ key: 'g' });
+ok(N4.els['albumov'].hidden === true, 'N: SELECT counts as typing');
+N4R('document.activeElement = null');
 
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

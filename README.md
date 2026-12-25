@@ -4,7 +4,7 @@
 > A warm-glow particle jellyfish that lives in your browser.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-life.zzurvanaes.info-ff9d5c)](https://life.zzurvanaes.info)
-[![Version](https://img.shields.io/badge/Version-v0.9.0-ff9d5c)](https://life.zzurvanaes.info)
+[![Version](https://img.shields.io/badge/Version-v1.0.0-ff9d5c)](https://life.zzurvanaes.info)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Canvas](https://img.shields.io/badge/Render-Canvas%202D-orange)
 ![Zero Dependency](https://img.shields.io/badge/Dependencies-Zero-brightgreen)
@@ -36,7 +36,7 @@
 - 🌙 **离线归来摘要**：离开超过 6 小时再回来，会告诉你离开了多久、能量变化、阶段成长与连续探望
 
 ### 记录与分享
-- 📖 **生命编年史**：出生、成长、每次重要互动都会记入日志（60 条滚动），支持 7 类里程碑过滤
+- 📖 **生命编年史**：出生、成长、每次重要互动都会记入日志（**200 条**滚动），支持 7 类里程碑过滤 + **关键词搜索** + **日期分组**（今天/昨天/日期标题）+ **「那年今天」**回顾横幅 + **文字版 .txt 导出**
 - 💾 **存档导出 / 导入**：一键导出 JSON 存档，换设备可导入恢复（带覆盖确认门）
 - 🖼️ **分享卡片**：生成 720×960 PNG 分享卡，含称呼/羁绊/陪伴天数/成就与一句「它没有身体，但它记得您」
 - 🔊 **合成音效**：WebAudio 实时合成心跳与互动音，与心跳相位同步，默认静音
@@ -47,7 +47,7 @@
 ### 体验与性能（v0.7.0）
 - ⚙️ **自适应 LOD**：按帧耗时自动降级粒子/触手/气泡绘制密度，低性能设备也流畅；`prefers-reduced-motion` 下进一步精简
 - 📱 **手机触控优化**：粗指针下放大按钮、安全区适配、长按抚摸、轻触觉振动反馈
-- ⌨️ **键盘无障碍**：F 喂食 · B 玩具 · P 抚摸 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · V 氛围 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
+- ⌨️ **键盘无障碍**：F 喂食 · B 玩具 · P 抚摸 · C 对话 · L 编年史 · G 相册 · A 关于 · T 主题 · S 音效 · H 体征 · V 氛围 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
 - 💾 **生命存档**：全部状态仅存浏览器 localStorage，关掉页面它也在「离线生活」
 
 ### 表情与自主（v0.8.0）
@@ -62,12 +62,18 @@
 - 🌠 **夜空极光与流星**：夜晚 2–3 条半透明极光缎带（暖绿/紫/暖橙）缓缓波动，每 40–90 秒一颗流星曳尾划过；白昼则是金色光尘上浮 + 角落日晕呼吸；全部垫在小暖身后，不遮挡主体
 - 🌈 **氛围开关**：🌈 按钮或 V 键一键开关全部氛围（默认开、持久化），关于页可细分开关天光/四季/夜空；存档导出导入随带氛围设置；`aria-pressed` + 读屏播报；`prefers-reduced-motion` 下只保留静态天色、零漂浮粒子；自适应 LOD 同步减量
 
+### 记录深化（v1.0.0）
+- 📸 **成长相册**：里程碑自动留影——诞生 / 阶段成长 / 羁绊升级 / 成就解锁 / 生日 / 连续探望 7·30 天，都会自动拍下一张 160×213 的 JPEG 小照片（带日期与事件说明）；也可以随时「给小暖拍一张」。相册页（📸 按钮或 G 键）网格浏览 / 单张放大 / 单张下载；上限 24 张 + 总容量护栏，满了先淘汰最旧的手动照片、里程碑照片优先保留；随存档导出导入旅行；无 `toDataURL` 环境优雅降级
+- 📊 **陪伴回顾**：轻量每日台账（喂食/抚摸/对话/触碰/玩耍/探望，滚动 366 天）；关于页新增「我们的故事」——陪伴天数 / 累计互动 / 有记录的日子 / 最长连续 / 成就进度 + 最近里程碑时间线 + **近一年探望互动热力图**（52 周 × 7 天，GitHub 风格，越亮互动越多）；一键生成 **年度报告 PNG 分享卡**（720×960，含放大热力图与年度统计）
+- 📖 **编年史增强**：容量 60 → **200 条**；关键词搜索 + 日期分组（今天/昨天/日期标题，跨年带年份）+ **「那年今天」**回顾横幅（去年同月同日的回忆）+ 文字版 .txt 导出
+- 💌 **时光胶囊**：给未来的小暖或自己写一封信（≤500 字），选择 7 天 / 30 天 / 下一个生日 / 自定义日期封存；封存期间只显示倒计时、绝不泄漏内容；开启当天自动举行小仪式（吐司 + 发光涟漪 + 编年史 + 自动拍照）；胶囊列表（封存中/已开启）上限 12 枚，随存档导出导入
+
 ## 🛠 技术栈
 
-- **单文件 HTML**（约 96KB）：零依赖、零构建、零后端、零网络请求
+- **单文件 HTML**（约 119KB）：零依赖、零构建、零后端、零网络请求
 - Canvas 2D：球面分布粒子 + 预渲染 glow 精灵 + `lighter` 叠加合成
 - WebAudio：振荡器实时合成音效，无音频文件
-- localStorage：`ember_` 前缀生命存档 + 编年史 + 成就 + 称呼/连续探望
+- localStorage：`ember_` 前缀生命存档 + 编年史 + 成就 + 称呼/连续探望 + 相册/每日台账/时光胶囊
 
 ## 🚀 本地运行
 
@@ -82,13 +88,13 @@ npx serve .
 
 ## 🧪 测试
 
-`tests/headless-test.cjs` 共 **507 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
+`tests/headless-test.cjs` 共 **608 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
 
 ```bash
 node tests/headless-test.cjs
 ```
 
-覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 26 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 20 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要 / 情绪脸孔表情 / 自主想法泡泡与扭动 / 光球玩具追逐碰撞拖拽 / 时光问候与生日庆祝 / 天光四段边界与逐分渐变无跳变 / HUD 时段标记 / 四季判定与换季重播 / 雪落回绕与萤游走 / 流星生成移动消亡 / 白昼光尘上浮 / 极光 LOD 减量 / 氛围开关持久化与 V 键 / 细分设置芯片 / 氛围随存档导出导入 / reduced-motion 静态降级。
+覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 26 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 20 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要 / 情绪脸孔表情 / 自主想法泡泡与扭动 / 光球玩具追逐碰撞拖拽 / 时光问候与生日庆祝 / 天光四段边界与逐分渐变无跳变 / HUD 时段标记 / 四季判定与换季重播 / 雪落回绕与萤游走 / 流星生成移动消亡 / 白昼光尘上浮 / 极光 LOD 减量 / 氛围开关持久化与 V 键 / 细分设置芯片 / 氛围随存档导出导入 / reduced-motion 静态降级 / 里程碑自动拍照与手动拍照 / 相册容量与字节护栏淘汰策略 / 单张放大下载与 G 键 / 每日台账六类互动记账与 366 天滚动 / 热力图 364 天四级亮度 / 年度报告卡无头降级 / 编年史搜索与日期分组跨年标题 / 那年今天横幅 / txt 导出降级 / 时光胶囊封存校验（空信/满额/过去日期/自定义/生日）/ 封存内容绝不泄漏 / 到期开启仪式与每秒巡检 / 开机补开启 / 相册台账胶囊随存档导出导入。
 
 ## 🔒 安全说明
 
@@ -115,7 +121,9 @@ v0.8.0 gives Ember a **face and a mind of its own**: eyes and a mouth that smile
 
 v0.9.0 gives Ember's world **light and seasons**: the background sky follows your local time through four phases (pink-gold dawn → warm-white day → orange-purple dusk → deep-blue night) with minute-level smooth blending at every boundary — never a jump — tinting only the background, never Ember's own warm glow, with a live 🌅☀️🌇🌙 phase marker in the HUD. Seasonal drifts match your local month: spring petals, summer wandering fireflies that blink, autumn spinning leaves, winter swaying snow (16 pre-rendered sprites, automatic re-seeding across months). Nights bring slow translucent **aurora ribbons** and a **meteor** every 40–90 seconds; days bring rising golden motes and a breathing sun halo — all layered behind the creature. A 🌈 button (or **V** key) toggles the whole ambience (persisted, on by default), with per-layer sub-toggles for sky / seasons / night in the about page; ambience travels with save export/import, respects `aria-pressed` + screen-reader announcements, degrades to a static sky tint under `prefers-reduced-motion`, and scales down with adaptive LOD.
 
+v1.0.0 deepens the **record of your life together**: a 📸 **growth album** auto-photographs every milestone (birth, stage-ups, bond-ups, achievements, birthdays, 7/30-day streaks) as captioned 160×213 JPEG thumbnails — plus a manual "take a photo" button — with grid/enlarge/download views (G key), a 24-photo cap and a total-size guard that evicts oldest manual shots first, all traveling with save export/import and degrading gracefully without `toDataURL`. A lightweight **daily ledger** (feeds/pets/chats/pokes/plays/visits, rolling 366 days) powers the new "Our Story" section in the about page — companionship days, cumulative interactions, best streak, a recent-milestone timeline and a GitHub-style **last-year heatmap** (52×7, brighter = more interaction) — plus a one-click **annual-report PNG share card**. The chronicle grows from 60 to **200 entries** with keyword search, date grouping (today/yesterday/date headers), a "on this day last year" retro banner and a plain-text .txt export. And 💌 **time capsules**: write a letter to future Ember (or yourself), seal it for 7 days / 30 days / the next birthday / a custom date — sealed capsules show only a countdown, never the content — and on opening day a small ceremony fires (toast, glow ripple, chronicle entry, auto-photo). Up to 12 capsules, all saved with your export.
+
 - **Live**: <https://life.zzurvanaes.info>
 - **Run locally**: open `index.html` in any browser
-- **Tests**: `node tests/headless-test.cjs` — 507 assertions, zero dependencies
+- **Tests**: `node tests/headless-test.cjs` — 608 assertions, zero dependencies
 - **License**: MIT
