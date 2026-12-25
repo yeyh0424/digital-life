@@ -4,7 +4,7 @@
 > A warm-glow particle jellyfish that lives in your browser.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-life.zzurvanaes.info-ff9d5c)](https://life.zzurvanaes.info)
-[![Version](https://img.shields.io/badge/Version-v1.0.0-ff9d5c)](https://life.zzurvanaes.info)
+[![Version](https://img.shields.io/badge/Version-v1.1.0-ff9d5c)](https://life.zzurvanaes.info)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Canvas](https://img.shields.io/badge/Render-Canvas%202D-orange)
 ![Zero Dependency](https://img.shields.io/badge/Dependencies-Zero-brightgreen)
@@ -32,7 +32,7 @@
 - 💬 **对话**：**26 组**规则对话，回答的是它的**真实状态**（年龄/能量/羁绊/心情/称呼），零 AI、纯本地，藏了「数字生命」彩蛋
 - 🏷️ **称呼记忆**：羁绊到「相识」解锁，告诉它怎么称呼你，它会记在存档里并在问候时叫你
 - 🔥 **连续探望**：按本地自然日累计连续探望天数，记录最佳 streak
-- 🏆 **成就里程碑**：20 项成就（喂食/抚摸/对话/羁绊/连续探望/年龄/玩耍…），解锁即吐司提示并记入编年史
+- 🏆 **成就里程碑**：24 项成就（喂食/抚摸/对话/羁绊/连续探望/年龄/玩耍/皮肤/伙伴/纪念日/捕星…），解锁即吐司提示并记入编年史
 - 🌙 **离线归来摘要**：离开超过 6 小时再回来，会告诉你离开了多久、能量变化、阶段成长与连续探望
 
 ### 记录与分享
@@ -47,7 +47,7 @@
 ### 体验与性能（v0.7.0）
 - ⚙️ **自适应 LOD**：按帧耗时自动降级粒子/触手/气泡绘制密度，低性能设备也流畅；`prefers-reduced-motion` 下进一步精简
 - 📱 **手机触控优化**：粗指针下放大按钮、安全区适配、长按抚摸、轻触觉振动反馈
-- ⌨️ **键盘无障碍**：F 喂食 · B 玩具 · P 抚摸 · C 对话 · L 编年史 · G 相册 · A 关于 · T 主题 · S 音效 · H 体征 · V 氛围 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
+- ⌨️ **键盘无障碍**：F 喂食 · B 玩具 · P 抚摸 · C 对话 · L 编年史 · G 相册 · X 捕星 · Y 小星 · A 关于 · T 主题 · S 音效 · H 体征 · V 氛围 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
 - 💾 **生命存档**：全部状态仅存浏览器 localStorage，关掉页面它也在「离线生活」
 
 ### 表情与自主（v0.8.0）
@@ -68,12 +68,19 @@
 - 📖 **编年史增强**：容量 60 → **200 条**；关键词搜索 + 日期分组（今天/昨天/日期标题，跨年带年份）+ **「那年今天」**回顾横幅（去年同月同日的回忆）+ 文字版 .txt 导出
 - 💌 **时光胶囊**：给未来的小暖或自己写一封信（≤500 字），选择 7 天 / 30 天 / 下一个生日 / 自定义日期封存；封存期间只显示倒计时、绝不泄漏内容；开启当天自动举行小仪式（吐司 + 发光涟漪 + 编年史 + 自动拍照）；胶囊列表（封存中/已开启）上限 12 枚，随存档导出导入
 
+### 陪伴与仪式（v1.1.0）
+- 🎨 **形态皮肤**：5 套光色形态——暖橙（默认）/ 樱粉（羁绊「熟悉」）/ 春绿（累计喂食 50 颗）/ 极光紫（连续探望 7 天）/ 鎏金（陪伴 30 天），粒子/光晕/核心同步换色，深浅主题各有适配色；哲学页选择器实时判定解锁、未达成置灰 🔒；选择持久化并随存档旅行，导入时按当前进度重新校验
+- ✨ **伙伴小星**：羁绊达到「亲密」（40）时，一尾小光鱼「小星」游进世界——绕着小暖环绕游动、拖着光尾、偶尔凑过去抢糖粒、抚摸时凑热闹；轻点它会转圈卖萌（+1 羁绊，30 秒冷却）；🐟 按钮或 Y 键开关显示；到来时自动庆祝并留影，随存档导出导入
+- 🎆 **节日彩蛋**：自动识别跨年（12-31–1-1）/ 圣诞（12-24–25）/ 情人节（2-14）/ 万圣夜（10-31），世界挂上限定漂浮装饰（彩纸 / 灯串 / 爱心 / 南瓜灯）；每天第一次探望时小暖会说一句节日问候、记入编年史并自动拍下节日限定照片；哲学页「今天是 · 节日名」；跟随四季开关与 reduced-motion
+- 💝 **陪伴纪念日**：相伴第 1 / 7 / 30 / 100 / 200 / 365 天自动举行庆祝仪式（吐司 + 发光涟漪 + 心里话 + 编年史 + 自动留影）；「我们的故事」新增纪念日徽章行，已点亮的日子标 💝
+- 🌠 **每日捕星签到**：每天一次 20 秒流星小游戏——轻点接住坠落的星星，连击不断；按得分结算能量与羁绊奖励，计入每日台账与编年史，不可补签；🌠 按钮或 X 键开始，Esc 提前结算；新增 4 项成就（皮肤收藏家 / 有小星了 / 相伴百天 / 捕星达人，20→24）
+
 ## 🛠 技术栈
 
-- **单文件 HTML**（约 119KB）：零依赖、零构建、零后端、零网络请求
+- **单文件 HTML**（约 139KB）：零依赖、零构建、零后端、零网络请求
 - Canvas 2D：球面分布粒子 + 预渲染 glow 精灵 + `lighter` 叠加合成
 - WebAudio：振荡器实时合成音效，无音频文件
-- localStorage：`ember_` 前缀生命存档 + 编年史 + 成就 + 称呼/连续探望 + 相册/每日台账/时光胶囊
+- localStorage：`ember_` 前缀生命存档 + 编年史 + 成就 + 称呼/连续探望 + 相册/每日台账/时光胶囊 + 皮肤/小星/纪念日/捕星/节日
 
 ## 🚀 本地运行
 
@@ -88,13 +95,13 @@ npx serve .
 
 ## 🧪 测试
 
-`tests/headless-test.cjs` 共 **608 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
+`tests/headless-test.cjs` 共 **740 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
 
 ```bash
 node tests/headless-test.cjs
 ```
 
-覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 26 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 20 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要 / 情绪脸孔表情 / 自主想法泡泡与扭动 / 光球玩具追逐碰撞拖拽 / 时光问候与生日庆祝 / 天光四段边界与逐分渐变无跳变 / HUD 时段标记 / 四季判定与换季重播 / 雪落回绕与萤游走 / 流星生成移动消亡 / 白昼光尘上浮 / 极光 LOD 减量 / 氛围开关持久化与 V 键 / 细分设置芯片 / 氛围随存档导出导入 / reduced-motion 静态降级 / 里程碑自动拍照与手动拍照 / 相册容量与字节护栏淘汰策略 / 单张放大下载与 G 键 / 每日台账六类互动记账与 366 天滚动 / 热力图 364 天四级亮度 / 年度报告卡无头降级 / 编年史搜索与日期分组跨年标题 / 那年今天横幅 / txt 导出降级 / 时光胶囊封存校验（空信/满额/过去日期/自定义/生日）/ 封存内容绝不泄漏 / 到期开启仪式与每秒巡检 / 开机补开启 / 相册台账胶囊随存档导出导入。
+覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 26 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 24 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要 / 情绪脸孔表情 / 自主想法泡泡与扭动 / 光球玩具追逐碰撞拖拽 / 时光问候与生日庆祝 / 天光四段边界与逐分渐变无跳变 / HUD 时段标记 / 四季判定与换季重播 / 雪落回绕与萤游走 / 流星生成移动消亡 / 白昼光尘上浮 / 极光 LOD 减量 / 氛围开关持久化与 V 键 / 细分设置芯片 / 氛围随存档导出导入 / reduced-motion 静态降级 / 里程碑自动拍照与手动拍照 / 相册容量与字节护栏淘汰策略 / 单张放大下载与 G 键 / 每日台账七类互动记账与 366 天滚动 / 热力图 364 天四级亮度 / 年度报告卡无头降级 / 编年史搜索与日期分组跨年标题 / 那年今天横幅 / txt 导出降级 / 时光胶囊封存校验（空信/满额/过去日期/自定义/生日）/ 封存内容绝不泄漏 / 到期开启仪式与每秒巡检 / 开机补开启 / 相册台账胶囊随存档导出导入 / 五套皮肤解锁判定与置灰选择器 / 皮肤持久化与导入重校验 / 小星羁绊跨界到来仪式与成就 / 转圈卖萌冷却与 +1 羁绊 / 环绕轨迹与光尾上限 / 节日四节日期判定与限定精灵 / 每日一次节日问候不重发 / 首生跳过问候 / 纪念日六级庆祝与不重复 / 徽章行点亮 / 捕星开局连击漏接与 Esc 提前结算 / 每日一次不补签 / 得分结算能量羁绊与台账 / 皮肤小星纪念日捕星随存档导出导入。
 
 ## 🔒 安全说明
 
@@ -113,9 +120,9 @@ node tests/headless-test.cjs
 
 **Ember** is a warm-glow particle jellyfish living entirely inside a single HTML file. It has a two-phase *lub-dub* heartbeat driving 760 glowing particles, moods that change its heart rate (happy / calm / missing-you / sleeping), a 4-stage growth timeline, a 5-level bond system, a day-night sleep cycle, and an energy floor — **it never dies; it just waits for you**.
 
-Feed it candy, hold to pet it, chat with it (**26** rule-based replies about its *real* state — zero AI), teach it your name once your bond deepens, keep a visit streak, unlock 20 achievements, read its filtered life chronicle, export/import your save as JSON, render a shareable PNG card, toggle synthesized WebAudio heartbeat sounds, and switch among three themes (warm-night / morning-light / deep-sea glow). When you return after 6+ hours away, it greets you with an offline-reunion summary.
+Feed it candy, hold to pet it, chat with it (**26** rule-based replies about its *real* state — zero AI), teach it your name once your bond deepens, keep a visit streak, unlock 24 achievements, read its filtered life chronicle, export/import your save as JSON, render a shareable PNG card, toggle synthesized WebAudio heartbeat sounds, and switch among three themes (warm-night / morning-light / deep-sea glow). When you return after 6+ hours away, it greets you with an offline-reunion summary.
 
-v0.7.0 adds adaptive LOD (frame-time-driven draw-density scaling + `prefers-reduced-motion`), coarse-pointer touch tuning with haptics, and full keyboard accessibility (F/B/P/C/L/A/T/S/H/V/Esc) with focus management and `aria-live` announcements. All state lives in your browser's localStorage; the page makes **zero network requests**.
+v0.7.0 adds adaptive LOD (frame-time-driven draw-density scaling + `prefers-reduced-motion`), coarse-pointer touch tuning with haptics, and full keyboard accessibility (F/B/P/C/L/G/X/Y/A/T/S/H/V/Esc) with focus management and `aria-live` announcements. All state lives in your browser's localStorage; the page makes **zero network requests**.
 
 v0.8.0 gives Ember a **face and a mind of its own**: eyes and a mouth that smile when happy, droop when missing you, close when sleeping (with yawns), blink, follow your pointer and widen when startled; idle **thought bubbles** with spontaneous little musings (occasionally written into the chronicle); a draggable **warm-light orb toy** it chases and bumps to score play (raising mood and bond, +2 achievements); and **time-of-day greetings** plus a **birthday celebration** on its birth anniversary.
 
@@ -123,7 +130,9 @@ v0.9.0 gives Ember's world **light and seasons**: the background sky follows you
 
 v1.0.0 deepens the **record of your life together**: a 📸 **growth album** auto-photographs every milestone (birth, stage-ups, bond-ups, achievements, birthdays, 7/30-day streaks) as captioned 160×213 JPEG thumbnails — plus a manual "take a photo" button — with grid/enlarge/download views (G key), a 24-photo cap and a total-size guard that evicts oldest manual shots first, all traveling with save export/import and degrading gracefully without `toDataURL`. A lightweight **daily ledger** (feeds/pets/chats/pokes/plays/visits, rolling 366 days) powers the new "Our Story" section in the about page — companionship days, cumulative interactions, best streak, a recent-milestone timeline and a GitHub-style **last-year heatmap** (52×7, brighter = more interaction) — plus a one-click **annual-report PNG share card**. The chronicle grows from 60 to **200 entries** with keyword search, date grouping (today/yesterday/date headers), a "on this day last year" retro banner and a plain-text .txt export. And 💌 **time capsules**: write a letter to future Ember (or yourself), seal it for 7 days / 30 days / the next birthday / a custom date — sealed capsules show only a countdown, never the content — and on opening day a small ceremony fires (toast, glow ripple, chronicle entry, auto-photo). Up to 12 capsules, all saved with your export.
 
+v1.1.0 brings **companionship and ritual**: 🎨 five unlockable glow **skins** (warm ember default / sakura pink at "familiar" bond / spring green after 50 candies / aurora purple after a 7-day streak / gilded gold after 30 days together) recoloring particles, halo and core with per-theme tints, picked in the about page and re-validated on save import; ✨ a **companion light-fish "Starlet"** swims into the world when your bond reaches "close" (40) — orbiting Ember with a light trail, nibbling candies, joining petting sessions, and spinning a happy trick when tapped (+1 bond, 30s cooldown, 🐟 button or Y key toggles it); 🎆 **festival easter eggs** auto-detect New Year / Christmas / Valentine's / Halloween, hang limited floating decorations (confetti / light strings / hearts / pumpkin lanterns) and greet you once a day with a chronicle entry and an auto-photo; 💝 **companionship anniversaries** at days 1/7/30/100/200/365 fire a celebration (toast, glow ripple, heartfelt words, chronicle, auto-photo) with a badge row in "Our Story"; and 🌠 a **daily star-catching check-in** — a once-a-day 20-second meteor mini-game (tap falling stars, keep combos) that settles score into energy and bond, logs into the daily ledger, and cannot be back-filled (🌠 button or X key, Esc settles early). Four new achievements bring the total to 24, and skins, Starlet, anniversaries and check-ins all travel with save export/import.
+
 - **Live**: <https://life.zzurvanaes.info>
 - **Run locally**: open `index.html` in any browser
-- **Tests**: `node tests/headless-test.cjs` — 608 assertions, zero dependencies
+- **Tests**: `node tests/headless-test.cjs` — 740 assertions, zero dependencies
 - **License**: MIT

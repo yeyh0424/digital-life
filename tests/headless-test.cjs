@@ -132,7 +132,7 @@ function tap(x, y) { downs[0]({ clientX: x, clientY: y }); ups[0](); }
 ok(A.els['bubble'].classList.contains('show'), 'bubble shown at birth');
 
 /* --- 回归（Part 1+2） --- */
-ok(R('VERSION') === '1.0.0', 'version 1.0.0');
+ok(R('VERSION') === '1.1.0', 'version 1.1.0');
 ok(R('core.length') === 760, 'core 760');
 ok(R('dust.length') === 64, 'dust 64');
 ok(R('strands.length') === 7, 'strands 7');
@@ -417,6 +417,7 @@ ok(savedF.feeds === R('life.feeds') && savedF.pets === R('life.pets') && savedF.
 
 /* ================= Phase B：10 小时后再访 ================= */
 const B = boot({
+  ember_festday: '"2026-12-25"',
   ember_life: JSON.stringify({
     v: 1, bornAt: FIXED - 10 * 86400000, lastSeen: FIXED - 10 * 3600000,
     visits: 3, energy: 80, bond: 4, pokes: 25
@@ -436,6 +437,7 @@ ok(!B.R('logArr.some(e=>e.icon==="🚪")'), 'B: no reunion log at 10h');
 
 /* ================= Phase C：4 天没来 ================= */
 const C = boot({
+  ember_festday: '"2026-12-25"',
   ember_life: JSON.stringify({
     v: 1, bornAt: FIXED - 40 * 86400000, lastSeen: FIXED - 4 * 86400000,
     visits: 20, energy: 80, bond: 30, pokes: 100
@@ -576,7 +578,7 @@ ok(I.els['nameform'].hidden === false, 'I: name form shown when unlocked');
 ok(String(I.els['namecur'].textContent).includes(IR('callName()')), 'I: namecur shows callName');
 ok(String(I.els['namelock'].textContent) === '', 'I: namelock empty when unlocked');
 /* ⑦ 成就里程碑 + 吐司 */
-ok(IR('ACHIEVEMENTS.length') === 20, 'I: achievements 20');
+ok(IR('ACHIEVEMENTS.length') === 24, 'I: achievements 24');
 ok(IR('achCount()') > 0, 'I: some achievements unlocked');
 IR('life.feeds = 10; checkAchievements()');
 ok(IR('achUnlocked("feed1")') && IR('achUnlocked("feed10")'), 'I: feed achievements unlock');
@@ -587,8 +589,8 @@ ok(IR('logArr.some(e=>e.icon==="🍭")'), 'I: achievement logged');
 I.frames(300);
 ok(!I.els['toast'].classList.contains('show'), 'I: toast auto-hides');
 I.listeners['btn-about:click'][0]();
-ok(I.els['achlist'].children.length === 20, 'I: achievement panel 20 cards');
-ok(String(I.els['achcount'].textContent).includes('/ 20'), 'I: ach count label');
+ok(I.els['achlist'].children.length === 24, 'I: achievement panel 24 cards');
+ok(String(I.els['achcount'].textContent).includes('/ 24'), 'I: ach count label');
 ok(String(I.els['aboutstats'].textContent).includes('连续探望'), 'I: about stats streak');
 /* ⑥ 连续探望 streak */
 const J = boot({ ember_life: JSON.stringify({
@@ -620,7 +622,7 @@ const M = boot({});
 M.listeners['btn-about:click'][0]();
 ok(M.els['nameform'].hidden === true, 'M: name form hidden when locked');
 ok(String(M.els['namelock'].textContent).includes('相识'), 'M: namelock hint when locked');
-ok(M.els['achlist'].children.length === 20, 'M: achievement panel renders fresh');
+ok(M.els['achlist'].children.length === 24, 'M: achievement panel renders fresh');
 
 /* ================= Phase J：第三轮 记录与分享 ================= */
 /* ⑫ 深海暖光第三主题 */
@@ -653,7 +655,7 @@ const P = boot({});
 ok(!P.err, 'P: boots' + (P.err ? ' -> ' + P.err.message : ''));
 const PR = P.R;
 const sd = PR('buildSaveData()');
-ok(sd.app === 'digital-life' && sd.version === '1.0.0', 'J: save app/version');
+ok(sd.app === 'digital-life' && sd.version === '1.1.0', 'J: save app/version');
 ok(sd.life && Array.isArray(sd.log) && sd.ach && typeof sd.theme === 'string' && typeof sd.sound === 'boolean', 'J: save shape');
 ok(PR('validateSaveData(buildSaveData())') === true, 'J: validate own save');
 ok(PR('validateSaveData(null)') === false, 'J: validate null');
@@ -942,7 +944,7 @@ let ty8err = null; try { TY8.frames(20); } catch (e) { ty8err = e; }
 ok(!ty8err, 'L: toy renders' + (ty8err ? ' -> ' + ty8err.message : ''));
 
 /* ④ 时光问候：早午晚 + 生日 */
-const GR8 = boot({ ember_life: JSON.stringify({
+const GR8 = boot({ ember_festday: '"2026-12-25"', ember_life: JSON.stringify({
   v: 1, bornAt: FIXED - 40 * 86400000, lastSeen: FIXED - 4 * 86400000,
   visits: 20, energy: 80, bond: 30, pokes: 100
 }) });
@@ -964,7 +966,7 @@ ok(G8R('dayPart()') === 'night' && G8R('timePhrase()') === '夜深了，', 'L: n
 G8R('nowHour = () => 14');
 ok(G8R('isBirthday()') === false, 'L: not birthday (born 11-15)');
 /* 生日：bornAt 周年 + 短探望仍庆祝 */
-const BD8 = boot({ ember_life: JSON.stringify({
+const BD8 = boot({ ember_festday: '"2026-12-25"', ember_anniv: JSON.stringify({ 365: FIXED - 86400000 }), ember_life: JSON.stringify({
   v: 1, bornAt: FIXED - 365 * 86400000, lastSeen: FIXED - 2 * 3600000,
   visits: 5, energy: 80, bond: 10, pokes: 10
 }) });
@@ -1406,6 +1408,232 @@ const kdN4 = N4.docListeners['keydown'][0];
 kdN4({ key: 'g' });
 ok(N4.els['albumov'].hidden === true, 'N: SELECT counts as typing');
 N4R('document.activeElement = null');
+
+/* ================= Phase O：第八轮 v1.1.0 陪伴与仪式 ================= */
+const FEST_TODAY = '"2026-12-25"'; /* FIXED=12-25 圣诞，抑制问候以便隔离断言 */
+function kdO(inst, key) { inst.docListeners['keydown'][0]({ key }); }
+function tapAt(inst, x, y) { inst.listeners['life:pointerdown'][0]({ clientX: x, clientY: y }); inst.listeners['life:pointerup'][0](); }
+
+/* ---------- O1 ① 形态皮肤 ---------- */
+const O1 = boot({ ember_festday: FEST_TODAY });
+ok(!O1.err, 'O1: boots' + (O1.err ? ' -> ' + O1.err.message : ''));
+const O1R = O1.R;
+ok(O1R('SKINS.length') === 5, 'O1: 5 skins');
+ok(O1R('SKINS.map(s=>s.id).join(",")') === 'ember,sakura,spring,aurora,gilded', 'O1: skin ids');
+ok(O1R('skin') === 'ember', 'O1: default ember');
+ok(O1R('PAL.core[0]') === O1R('PALETTES.dark.core[0]'), 'O1: ember uses base palette');
+ok(O1R('skinUnlocked("ember")') === true, 'O1: ember always unlocked');
+ok(O1R('skinUnlocked("sakura")') === false, 'O1: sakura locked at bond 0');
+ok(O1R('setSkin("sakura")') === false && O1R('skin') === 'ember', 'O1: locked skin refused');
+ok(O1R('setSkin("bogus")') === false, 'O1: invalid skin refused');
+O1R('life.bond = 15');
+ok(O1R('skinUnlocked("sakura")') === true, 'O1: sakura unlocks at bond 15');
+ok(O1R('setSkin("sakura")') === true && O1R('skin') === 'sakura', 'O1: set sakura');
+ok(O1R('PAL.core[0]') === '#ffb7c9', 'O1: sakura dark core');
+ok(JSON.parse(O1.storage.get('ember_skin')) === 'sakura', 'O1: skin persisted');
+ok(O1R('logArr.some(e=>e.icon==="🎨")'), 'O1: skin change logged');
+O1R('setTheme("light")');
+ok(O1R('PAL.core[0]') === '#d95f80', 'O1: sakura light variant');
+O1R('setTheme("dark")');
+ok(O1R('PAL.core[0]') === '#ffb7c9', 'O1: back to dark sakura');
+O1R('life.feeds = 50; life.bestStreak = 7; life.bornAt = now() - 30 * 86400000');
+ok(O1R('skinUnlocked("spring")') && O1R('skinUnlocked("aurora")') && O1R('skinUnlocked("gilded")'), 'O1: all unlock conditions');
+O1R('checkAchievements()');
+ok(O1R('achUnlocked("skinall")') === true, 'O1: skinall achievement');
+O1.listeners['btn-about:click'][0]();
+ok(O1.els['skinpick'].children.length === 5, 'O1: skin picker 5 chips');
+ok(O1.els['skinpick'].children.every(c => !c.className.includes('lock')), 'O1: all unlocked no lock');
+const O1b = boot({ ember_festday: FEST_TODAY, ember_skin: '"sakura"', ember_life: JSON.stringify({ v:1, bornAt: FIXED - 3*86400000, lastSeen: FIXED, visits: 3, energy: 80, bond: 15, pokes: 0 }) });
+ok(O1b.R('skin') === 'sakura', 'O1: persisted skin restored when unlocked');
+const O1c = boot({ ember_festday: FEST_TODAY, ember_skin: '"sakura"', ember_life: JSON.stringify({ v:1, bornAt: FIXED - 3*86400000, lastSeen: FIXED, visits: 3, energy: 80, bond: 0, pokes: 0 }) });
+ok(O1c.R('skin') === 'ember', 'O1: locked persisted skin falls back ember');
+O1c.listeners['btn-about:click'][0]();
+ok(O1c.els['skinpick'].children.filter(c => c.className.includes('lock')).length === 4, 'O1: 4 locked chips at bond 0');
+ok(O1c.els['skinpick'].children[1].getAttribute('aria-disabled') === 'true', 'O1: locked chip aria-disabled');
+const sdO1 = O1R('buildSaveData()');
+ok(sdO1.skin === 'sakura', 'O1: save includes skin');
+O1R('applySaveData(' + JSON.stringify({ app:'digital-life', life:{ bond:88, energy:50, bornAt: FIXED - 40*86400000 }, log:[], skin:'gilded' }) + ')');
+ok(O1R('skin') === 'gilded', 'O1: restore gilded when age>=30d');
+O1R('applySaveData(' + JSON.stringify({ app:'digital-life', life:{ bond:88, energy:50, bornAt: FIXED - 2*86400000 }, log:[], skin:'gilded' }) + ')');
+ok(O1R('skin') === 'ember', 'O1: restore revalidates locked skin to ember');
+
+/* ---------- O2 ② 伙伴小星 ---------- */
+const O2 = boot({ ember_festday: FEST_TODAY, ember_life: JSON.stringify({ v:1, bornAt: FIXED - 3*86400000, lastSeen: FIXED, visits: 3, energy: 80, bond: 39, pokes: 0 }) });
+ok(!O2.err, 'O2: boots' + (O2.err ? ' -> ' + O2.err.message : ''));
+const O2R = O2.R;
+ok(O2R('COMP_UNLOCK_BOND') === 40, 'O2: unlock bond 40');
+ok(O2R('compUnlocked()') === false, 'O2: locked at bond 39');
+ok(O2.els['btn-comp'].hidden === true, 'O2: btn hidden before unlock');
+O2R('life.bond = 40; checkAchievements()');
+ok(O2R('compUnlocked()') === true, 'O2: unlocked crossing 40');
+ok(O2R('achUnlocked("comp")') === true, 'O2: comp achievement on cross');
+ok(O2R('logArr.some(e=>e.icon==="✨" && String(e.text).includes("小星"))'), 'O2: comp arrival logged');
+ok(String(O2.els['bubble'].textContent).includes('小星'), 'O2: comp greet bubble');
+ok(O2.els['btn-comp'].hidden === false, 'O2: comp btn visible');
+ok(O2R('compOn') === true && O2.els['btn-comp'].getAttribute('aria-pressed') === 'true', 'O2: comp default on');
+ok(O2R('pendingShots.length') >= 2, 'O2: comp ach + greet photos queued');
+const bondBeforeTrick = O2R('life.bond');
+O2R('comp.trickCd = 0');
+ok(O2R('compTrick()') === true && O2R('life.bond') === bondBeforeTrick + 1, 'O2: trick +1 bond');
+ok(O2R('comp.trickCd') === 30 && O2R('comp.trick') > 0, 'O2: trick cooldown 30s');
+ok(O2R('dayStats[todayKey].y') >= 1, 'O2: trick noted y');
+ok(O2R('compTrick()') === false, 'O2: trick refused in cooldown');
+O2R('comp.trickCd = 0');
+const bx = O2R('comp.x'), by = O2R('comp.y');
+tapAt(O2, bx, by);
+ok(O2R('life.bond') === bondBeforeTrick + 2, 'O2: tap comp triggers trick');
+O2R('toggleComp()');
+ok(O2R('compOn') === false && JSON.parse(O2.storage.get('ember_comp')) === false, 'O2: toggle off persisted');
+ok(O2.els['btn-comp'].getAttribute('aria-pressed') === 'false', 'O2: aria-pressed off');
+O2R('toggleComp()');
+ok(O2R('compOn') === true, 'O2: toggle back on');
+let o2err = null; try { O2.frames(120); } catch (e) { o2err = e; }
+ok(!o2err, 'O2: comp orbits render' + (o2err ? ' -> ' + o2err.message : ''));
+ok(O2R('comp.trail.length') <= 14, 'O2: trail capped 14');
+ok(O2R('comp.ang') !== 0, 'O2: comp angle advances');
+const O2b = boot({ ember_festday: FEST_TODAY });
+ok(O2b.R('compUnlocked()') === false, 'O2: locked at bond 0');
+ok(O2b.els['btn-comp'].hidden === true, 'O2: btn hidden when locked');
+ok(O2b.R('toggleComp()') === false, 'O2: toggle refused when locked');
+ok(String(O2b.els['toast'].textContent).includes('🔒'), 'O2: locked toast');
+const sdO2 = O2R('buildSaveData()');
+ok(sdO2.comp === true, 'O2: save includes comp');
+O2R('applySaveData(' + JSON.stringify({ app:'digital-life', life:{ bond:0, energy:50 }, log:[], comp:false }) + ')');
+ok(O2R('compOn') === false && O2.els['btn-comp'].hidden === true, 'O2: restore locks comp');
+
+/* ---------- O3 ③ 节日彩蛋 ---------- */
+const O3 = boot({ ember_festday: FEST_TODAY });
+const O3R = O3.R;
+ok(O3R('festivalOf(' + FIXED + ').id') === 'xmas', 'O3: Dec 25 xmas');
+ok(O3R('festivalOf(' + new RealDate(2026,11,24).getTime() + ').id') === 'xmas', 'O3: Dec 24 xmas');
+ok(O3R('festivalOf(' + new RealDate(2026,11,31).getTime() + ').id') === 'newyear', 'O3: Dec 31 newyear');
+ok(O3R('festivalOf(' + new RealDate(2027,0,1).getTime() + ').id') === 'newyear', 'O3: Jan 1 newyear');
+ok(O3R('festivalOf(' + new RealDate(2027,1,14).getTime() + ').id') === 'valentine', 'O3: Feb 14 valentine');
+ok(O3R('festivalOf(' + new RealDate(2026,9,31).getTime() + ').id') === 'halloween', 'O3: Oct 31 halloween');
+ok(O3R('festivalOf(' + new RealDate(2026,5,15).getTime() + ')') === null, 'O3: Jun 15 no festival');
+ok(O3R('festCur.id') === 'xmas' && O3R('festParts.length') === 14, 'O3: xmas parts seeded');
+ok(O3R('festSprite') !== null, 'O3: fest sprite built');
+ok(O3R('festivalOf(' + FIXED + ').kind') === 'xlight', 'O3: xmas kind xlight');
+const O3r = boot({}, { reduced: true });
+ok(O3r.R('FEST_N') === 0 && O3r.R('festParts.length') === 0, 'O3: REDUCED no fest parts');
+const O3g = boot({ ember_life: JSON.stringify({ v:1, bornAt: FIXED - 3*86400000, lastSeen: FIXED, visits: 3, energy: 80, bond: 4, pokes: 0 }) });
+ok(String(O3g.els['bubble'].textContent).includes('圣诞'), 'O3: festival greeting bubble');
+ok(O3g.R('logArr.some(e=>e.icon==="🎄")'), 'O3: festival logged');
+ok(JSON.parse(O3g.storage.get('ember_festday')) === O3g.R('todayKey'), 'O3: festday stamped');
+ok(O3g.R('pendingShots.length') >= 1, 'O3: festival photo queued');
+const O3g2 = boot({ ember_festday: FEST_TODAY, ember_life: JSON.stringify({ v:1, bornAt: FIXED - 3*86400000, lastSeen: FIXED, visits: 3, energy: 80, bond: 4, pokes: 0 }) });
+ok(!O3g2.R('logArr.some(e=>e.icon==="🎄")'), 'O3: no repeat greeting same day');
+const O3first = boot({});
+ok(!O3first.R('logArr.some(e=>e.icon==="🎄")'), 'O3: first birth no festival greeting');
+O3.listeners['btn-about:click'][0]();
+ok(String(O3.els['worldnow'].textContent).includes('今天是') && String(O3.els['worldnow'].textContent).includes('圣诞'), 'O3: worldnow festival');
+const fy = O3R('festParts[0].y');
+O3R('amb.on = false'); O3.frames(30);
+ok(O3R('festParts[0].y') === fy, 'O3: amb off freezes fest');
+O3R('amb.on = true'); O3.frames(30);
+ok(O3R('festParts[0].y') !== fy, 'O3: amb on moves fest');
+O3R('festCur = {id:"newyear"}; festTimer = 0.001'); O3.frames(2);
+ok(O3R('festCur.id') === 'xmas', 'O3: reseed on festival change');
+ok(['confetti','xlight','heart','pumpkin'].every(k => O3R('makeFestSprite("' + k + '","#fff")') !== null), 'O3: all fest sprites build');
+
+/* ---------- O4 ④ 陪伴纪念日 ---------- */
+const O4 = boot({ ember_festday: FEST_TODAY, ember_ach: JSON.stringify({ born: FIXED - 86400000 }), ember_life: JSON.stringify({ v:1, bornAt: FIXED - 86400000, lastSeen: FIXED, visits: 3, energy: 80, bond: 4, pokes: 0 }) });
+ok(!O4.err, 'O4: boots' + (O4.err ? ' -> ' + O4.err.message : ''));
+const O4R = O4.R;
+ok(O4R('ANNIV_DAYS.join(",")') === '1,7,30,100,200,365', 'O4: anniv days');
+ok(O4R('annivStore[1]') > 0, 'O4: day 1 celebrated at boot');
+ok(String(O4.els['toast'].textContent).includes('💝'), 'O4: anniv toast');
+ok(String(O4.els['bubble'].textContent).includes('1 天'), 'O4: anniv bubble');
+ok(O4R('logArr.some(e=>e.icon==="💝")'), 'O4: anniv logged');
+ok(O4R('glowBoost') > 0 && O4R('pendingShots.length') >= 1, 'O4: anniv glow + photo');
+ok(O4R('checkAnniversary()') === false, 'O4: no re-celebrate same day');
+ok(O4R('life.bornAt = now() - 7*86400000; checkAnniversary()') === true && O4R('annivStore[7]') > 0, 'O4: day 7 fires');
+ok(O4R('life.bornAt = now() - 2*86400000; checkAnniversary()') === false, 'O4: day 2 not milestone');
+O4R('life.bornAt = now() - 100*86400000; checkAchievements()');
+ok(O4R('achUnlocked("anniv100")') === true, 'O4: anniv100 achievement');
+O4.listeners['btn-about:click'][0]();
+ok(O4.els['annivrow'].children.length === 6, 'O4: 6 anniv badges');
+ok(O4.els['annivrow'].children[0].className.includes('on'), 'O4: day1 badge on');
+ok(O4.els['annivrow'].children[2].className.includes('on') === false, 'O4: day30 badge off');
+const sdO4 = O4R('buildSaveData()');
+ok(sdO4.anniv && sdO4.anniv[1] > 0 && sdO4.anniv[7] > 0, 'O4: save includes anniv');
+O4R('applySaveData(' + JSON.stringify({ app:'digital-life', life:{ bond:1, energy:50 }, log:[], anniv:{ 1: FIXED, 2: FIXED, 7: FIXED } }) + ')');
+ok(O4R('annivStore[1]') > 0 && O4R('annivStore[7]') > 0 && O4R('annivStore[2]') === undefined, 'O4: restore filters invalid anniv');
+O4R('life.bornAt = now() - 30*86400000; delete annivStore[30]');
+O4.frames(70);
+ok(O4R('annivStore[30]') > 0, 'O4: step timer fires anniv');
+
+/* ---------- O5 ⑤ 每日捕星签到 ---------- */
+const O5 = boot({});
+ok(!O5.err, 'O5: boots' + (O5.err ? ' -> ' + O5.err.message : ''));
+const O5R = O5.R;
+ok(O5R('STAR_GAME_SECS') === 20, 'O5: 20s game');
+ok(O5R('starPlayedToday()') === false, 'O5: not played fresh');
+ok(O5R('startStarGame()') === true && O5R('starGame.active') === true, 'O5: game starts');
+ok(O5R('starGame.t') === 20 && O5R('starGame.score') === 0, 'O5: game init');
+ok(O5R('startStarGame()') === false, 'O5: no double start');
+ok(O5R('logArr.some(e=>e.icon==="🌠")'), 'O5: game start logged');
+O5.frames(60);
+ok(O5R('starGame.stars.length') >= 1, 'O5: stars spawn');
+O5R('starGame.stars.push({x:100,y:100,vy:0,r:16,tw:0})');
+const sc0 = O5R('starGame.score');
+ok(O5R('catchStarAt(100,100)') === true && O5R('starGame.score') === sc0 + 1, 'O5: catch scores');
+ok(O5R('starGame.combo') >= 1 && O5R('starGame.maxCombo') >= 1, 'O5: combo tracked');
+ok(O5R('catchStarAt(9999,9999)') === false, 'O5: miss no score');
+const poke0 = O5R('life.pokes');
+O5R('starGame.stars.push({x:200,y:200,vy:0,r:16,tw:0})');
+tapAt(O5, 200, 200);
+ok(O5R('starGame.score') === sc0 + 2 && O5R('life.pokes') === poke0, 'O5: tap catches not pokes');
+O5R('starGame.combo = 3; starGame.stars.push({x:50,y:H+40,vy:0,r:16,tw:0})');
+O5.frames(2);
+ok(O5R('starGame.combo') === 0, 'O5: missed star resets combo');
+O5R('life.energy = 50; starGame.score = 5; starGame.maxCombo = 3; starGame.t = 0.05');
+O5.frames(5);
+ok(O5R('starGame.active') === false, 'O5: game ends on expiry');
+ok(O5R('starPlayedToday()') === true && JSON.parse(O5.storage.get('ember_starday')) === O5R('todayKey'), 'O5: starday stamped');
+ok(O5R('life.starPlays') === 1 && O5R('life.starBest') === 5, 'O5: plays/best recorded');
+ok(Math.round(O5R('life.energy')) === 64, 'O5: energy +14 (4+5*2)');
+ok(O5R('dayStats[todayKey].s') === 1, 'O5: star noted s');
+ok(O5R('logArr.some(e=>e.icon==="🌠" && String(e.text).includes("接住"))'), 'O5: result logged');
+ok(O5R('startStarGame()') === false, 'O5: cannot replay same day');
+ok(String(O5.els['toast'].textContent).includes('已经完成'), 'O5: replay toast');
+ok(O5.els['btn-star'].style.opacity === '.5', 'O5: btn dimmed after play');
+O5R('life.starBest = 15; checkAchievements()');
+ok(O5R('achUnlocked("star15")') === true, 'O5: star15 achievement');
+const sdO5 = O5R('buildSaveData()');
+ok(sdO5.starday === O5R('todayKey') && sdO5.life.starBest === 15, 'O5: save star state');
+const O5b = boot({});
+O5b.R('startStarGame()');
+kdO(O5b, 'Escape');
+ok(O5b.R('starGame.active') === false && O5b.R('starPlayedToday()') === true, 'O5: Esc settles game');
+const O5c = boot({});
+kdO(O5c, 'x');
+ok(O5c.R('starGame.active') === true, 'O5: X key starts');
+O5c.R('life.bond = 40; refreshCompBtn()');
+kdO(O5c, 'y');
+ok(O5c.R('compOn') === false, 'O5: Y key toggles comp');
+let o5err = null; try { O5c.frames(60); } catch (e) { o5err = e; }
+ok(!o5err, 'O5: HUD renders during game' + (o5err ? ' -> ' + o5err.message : ''));
+O5R('applySaveData(' + JSON.stringify({ app:'digital-life', life:{ bond:1, energy:50 }, log:[] }) + ')');
+ok(O5R('life.starBest') === 0 && O5R('life.starPlays') === 0, 'O5: restore star defaults');
+O5R('applySaveData(' + JSON.stringify({ app:'digital-life', life:{ bond:1, energy:50 }, log:[], starday:'2026-12-25' }) + ')');
+ok(O5R('starPlayedToday()') === true, 'O5: restore starday');
+
+/* ---------- O6 集成 ---------- */
+O5R('dayStats[todayKey] = {f:0,p:0,c:0,k:0,y:0,v:0,s:3}');
+ok(O5R('heatData()[363].n') >= 3, 'O6: heat includes star');
+O5R('life.starPlays = 2');
+const actsO = O5R('storyStats().acts');
+ok(actsO >= 2, 'O6: story acts includes starPlays');
+const O6 = boot({ ember_festday: FEST_TODAY, ember_life: JSON.stringify({ v:1, bornAt: FIXED - 3*86400000, lastSeen: FIXED, visits: 3, energy: 80, bond: 40, pokes: 0 }) });
+O6.listeners['btn-about:click'][0]();
+ok(String(O6.els['aboutstats'].textContent).includes('小星'), 'O6: aboutstats comp suffix');
+ok(html.includes('id="btn-star"') && html.includes('id="btn-comp"'), 'O6: toolbar buttons present');
+ok(html.includes('id="annivrow"') && html.includes('id="skinpick"'), 'O6: anniv row + skin picker present');
+ok(html.includes('X 捕星') && html.includes('Y 小星'), 'O6: kb-help X/Y');
+ok(html.includes('捕星') && html.includes('小星'), 'O6: canvas aria-label mentions');
+const sdO6 = O6.R('buildSaveData()');
+ok('skin' in sdO6 && 'comp' in sdO6 && 'anniv' in sdO6 && 'starday' in sdO6 && 'festday' in sdO6, 'O6: save shape v1.1.0 keys');
 
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

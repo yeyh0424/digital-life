@@ -113,7 +113,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* ---- 底部工具栏 ---- */
 #tools{
   position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:7;
-  display:flex;gap:10px;
+  display:flex;flex-wrap:wrap;justify-content:center;max-width:94vw;gap:10px;
 }
 #tools button{
   width:46px;height:46px;border-radius:50%;font-size:19px;cursor:pointer;
@@ -254,7 +254,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lf-chip:hover{border-color:var(--warm);color:var(--warm)}
 .lf-chip.on{border-color:var(--warm);color:var(--warm);background:rgba(255,140,90,.12)}
 /* ---- 主题选择 ---- */
-#themepick,#ambpick{display:flex;flex-wrap:wrap;gap:7px}
+#themepick,#ambpick,#skinpick{display:flex;flex-wrap:wrap;gap:7px}
 .tp-chip{
   flex:1;min-width:88px;border:1px solid var(--line);border-radius:10px;background:transparent;
   color:var(--ink-dim);font-size:11.5px;padding:9px 8px;cursor:pointer;letter-spacing:.06em;
@@ -311,6 +311,12 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .cap-card{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:11.5px;line-height:1.8;color:var(--ink-dim)}
 .cap-card.open{border-color:var(--warm);background:rgba(255,140,90,.07)}
 .cap-card .cap-text{color:var(--ink);white-space:pre-wrap;margin-top:4px}
+/* ---- Part 11：陪伴与仪式 ---- */
+#annivrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.anniv-badge{border:1px solid var(--line);border-radius:999px;font-size:10.5px;padding:4px 11px;color:var(--ink-dim);letter-spacing:.06em}
+.anniv-badge.on{border-color:var(--warm);color:var(--warm);background:rgba(255,140,90,.1)}
+.tp-chip.lock{opacity:.45;cursor:default}
+.tp-chip.lock:hover{border-color:var(--line);color:var(--ink-dim)}
 @media (max-width:600px){
   .brand{top:16px;left:18px}
   #hint{font-size:12px;bottom:88px;padding:8px 16px}
@@ -341,7 +347,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 </style>
 </head>
 <body>
-<canvas id="life" role="img" tabindex="0" aria-label="小暖：一团暖光粒子生命体。键盘 F 喂食、P 抚摸、C 对话、L 编年史、G 相册、A 关于、T 主题、V 氛围、S 音效、H 体征、Esc 关闭。"></canvas>
+<canvas id="life" role="img" tabindex="0" aria-label="小暖：一团暖光粒子生命体。键盘 F 喂食、P 抚摸、C 对话、L 编年史、G 相册、X 捕星、Y 小星、A 关于、T 主题、V 氛围、S 音效、H 体征、Esc 关闭。"></canvas>
 <header class="brand">
   <h1>数字<em>生命</em></h1>
   <p>Digital Life</p>
@@ -372,9 +378,11 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <nav id="tools" aria-label="互动工具">
   <button id="btn-feed" title="喂食（F）" aria-label="喂食" aria-keyshortcuts="F">🍬</button>
   <button id="btn-toy" title="光球玩具（B）" aria-label="光球玩具" aria-keyshortcuts="B" aria-pressed="false">🪀</button>
+  <button id="btn-comp" title="伙伴小星（Y）" aria-label="伙伴小星" aria-keyshortcuts="Y" aria-pressed="true" hidden>🐟</button>
   <button id="btn-chat" title="说说话（C）" aria-label="说说话" aria-keyshortcuts="C" aria-expanded="false">💬</button>
   <button id="btn-log" title="生命编年史（L）" aria-label="生命编年史" aria-keyshortcuts="L">📖</button>
   <button id="btn-album" title="成长相册（G）" aria-label="成长相册" aria-keyshortcuts="G">📸</button>
+  <button id="btn-star" title="每日捕星（X）" aria-label="每日捕星签到" aria-keyshortcuts="X">🌠</button>
   <button id="btn-about" title="关于生命（A）" aria-label="关于生命" aria-keyshortcuts="A">🕯️</button>
   <button id="btn-sound" title="音效（S）" aria-label="音效开关" aria-keyshortcuts="S" aria-pressed="false">🔇</button>
   <button id="btn-theme" title="昼夜切换（T）" aria-label="昼夜切换" aria-keyshortcuts="T">☀️</button>
@@ -442,6 +450,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
     <canvas id="heatcv" width="312" height="42" role="img" aria-label="近一年探望与互动热力图"></canvas>
     <div id="heatlegend">每个小方格是一天 · 越亮代表互动越多（近 52 周）</div>
     <div id="storytimeline"></div>
+    <div id="annivrow" aria-label="陪伴纪念日"></div>
     <div id="namebox">
       <div class="nb-label">🏷️ 小暖怎么称呼您？</div>
       <div id="namelock" class="nb-lock"></div>
@@ -455,6 +464,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
     <div id="achlist"></div>
     <div class="ach-head">🎨 主题氛围</div>
     <div id="themepick"></div>
+    <div class="ach-head">🎨 形态皮肤</div>
+    <div id="skinpick"></div>
     <div class="ach-head">🌈 光影氛围</div>
     <div id="ambpick"></div>
     <div class="ach-head">💌 时光胶囊 <span id="capcount"></span></div>
@@ -480,7 +491,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
       <button id="btn-year" type="button">年度报告 PNG</button>
     </div>
     <input id="importfile" type="file" accept="application/json,.json" hidden>
-    <div class="kb-help">⌨️ 快捷键：F 喂食 · P 抚摸 · B 玩具 · C 对话 · L 编年史 · G 相册 · A 关于 · T 主题 · V 氛围 · S 音效 · H 体征 · Esc 关闭</div>
+    <div class="kb-help">⌨️ 快捷键：F 喂食 · P 抚摸 · B 玩具 · C 对话 · L 编年史 · G 相册 · X 捕星 · Y 小星 · A 关于 · T 主题 · V 氛围 · S 音效 · H 体征 · Esc 关闭</div>
     <button id="aboutclose" class="ov-close">回到它身边</button>
   </div>
 </div>
@@ -499,9 +510,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
    Part 8 — 表情与自主：情绪脸孔 + 自主小心思 + 光球玩具 + 时光问候/生日
    Part 9 — 光影氛围：时之天光 + 四季漂浮 + 夜空极光流星/白昼光尘 + 氛围开关
    Part 10 — 记录深化：成长相册 + 陪伴回顾/热力图/年度卡 + 编年史增强 + 时光胶囊
+   Part 11 — 陪伴与仪式：形态皮肤 + 伙伴小星 + 节日彩蛋 + 陪伴纪念日 + 每日捕星签到
    零依赖单文件。后续部分在此骨架上累加。
    ============================================================ */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
 
@@ -539,7 +551,8 @@ const life = Object.assign({
   v: 1, bornAt: now(), lastSeen: now(),
   visits: 0, energy: 80, bond: 0, pokes: 0,
   feeds: 0, pets: 0, chats: 0, plays: 0,
-  callName: '', streak: 0, bestStreak: 0, lastVisitDay: ''
+  callName: '', streak: 0, bestStreak: 0, lastVisitDay: '',
+  starBest: 0, starPlays: 0
 }, store.get('life', {}));
 
 const awayMs = now() - life.lastSeen;
@@ -574,7 +587,7 @@ function pruneDays(){
 }
 function noteDay(k){
   const key = dayKey(now());
-  const d = dayStats[key] || (dayStats[key] = { f:0, p:0, c:0, k:0, y:0, v:0 });
+  const d = dayStats[key] || (dayStats[key] = { f:0, p:0, c:0, k:0, y:0, v:0, s:0 });
   d[k] = (d[k] || 0) + 1;
   pruneDays();
   store.set('days', dayStats);
@@ -709,7 +722,11 @@ const ACHIEVEMENTS = [
   { id:'age7',     icon:'🌱', n:'茁壮成长',   d:'小暖满 7 天进入成长期',  c:()=>ageMs()>=7*86400000 },
   { id:'age30',    icon:'🌳', n:'成熟之光',   d:'小暖满 30 天进入成熟期', c:()=>ageMs()>=30*86400000 },
   { id:'play1',    icon:'🪀', n:'第一次玩耍', d:'和小暖玩了一次光球',     c:()=>life.plays>=1 },
-  { id:'play10',   icon:'🎾', n:'玩伴',       d:'累计陪小暖玩光球 10 次', c:()=>life.plays>=10 }
+  { id:'play10',   icon:'🎾', n:'玩伴',       d:'累计陪小暖玩光球 10 次', c:()=>life.plays>=10 },
+  { id:'skinall',  icon:'🎨', n:'皮肤收藏家', d:'解锁全部 5 套形态皮肤',  c:()=>SKINS.every(s=>s.un()) },
+  { id:'comp',     icon:'✨', n:'有小星了',   d:'羁绊「亲密」，小星游进了世界', c:()=>life.bond>=40 },
+  { id:'anniv100', icon:'💝', n:'相伴百天',   d:'与小暖相伴满 100 天',    c:()=>ageMs()>=100*86400000 },
+  { id:'star15',   icon:'🌠', n:'捕星达人',   d:'单次捕星接住 15 颗流星', c:()=>(life.starBest||0)>=15 }
 ];
 const achStore = store.get('ach', {});   /* id -> 解锁时间戳 */
 function achUnlocked(id){ return !!achStore[id]; }
@@ -750,6 +767,13 @@ function checkAchievements(){
       showToast(a.icon, '成就达成 · ' + a.n);
       queuePhoto('ach', a.icon + ' ' + a.n);
     }
+  }
+  if (compWasLocked && compUnlocked()){
+    compWasLocked = false;
+    addLog('✨', '羁绊够深了——一尾小光鱼「小星」游进了小暖的世界', 'bond');
+    showBubble('看！小星来啦~（一尾小小的光）', 4.5);
+    queuePhoto('bond', '✨ 小星到来');
+    refreshCompBtn();
   }
 }
 
@@ -793,8 +817,38 @@ const PALETTES = {
 };
 let theme = store.get('theme', 'dark');
 if (!PALETTES[theme]) theme = 'dark';
-let PAL = PALETTES[theme];
 document.documentElement.dataset.theme = theme;
+
+/* ---------- Part 11 ①：形态皮肤（5 套配色，解锁与陪伴挂钩；只换本体光色，背景仍随主题） ---------- */
+const SKINS = [
+  { id:'ember',  n:'暖橙',   icon:'🔥', d:'小暖本来的样子',       un:()=>true },
+  { id:'sakura', n:'樱粉',   icon:'🌸', d:'羁绊达到「熟悉」',     un:()=>life.bond>=15 },
+  { id:'spring', n:'春绿',   icon:'🌿', d:'累计喂食 50 颗糖',     un:()=>life.feeds>=50 },
+  { id:'aurora', n:'极光紫', icon:'🔮', d:'连续探望满 7 天',      un:()=>(life.bestStreak||0)>=7 },
+  { id:'gilded', n:'鎏金',   icon:'👑', d:'陪伴满 30 天',         un:()=>ageMs()>=30*86400000 }
+];
+const SKIN_COLORS = {
+  sakura: { core:['#ffb7c9','#ff8fb0','#ffd9e4','#ff6b81'], nucleus:'#fff0f4', halo:'#ff9db8',
+            light:{ core:['#d95f80','#c94f6b','#e88ba5','#b34a5e'], nucleus:'#b03a55', halo:'#e87b98' } },
+  spring: { core:['#b8e986','#8fd460','#e2f7c0','#6fbf73'], nucleus:'#f2ffe8', halo:'#a5d977',
+            light:{ core:['#5a9e3d','#4a8a30','#7cb85c','#3f7a45'], nucleus:'#3f7a2a', halo:'#6fae4d' } },
+  aurora: { core:['#c9a0ff','#a97fe8','#e6d4ff','#8f6bd9'], nucleus:'#f4ecff', halo:'#b58cf0',
+            light:{ core:['#7a52c9','#6a42b3','#9b78e0','#5a3a9e'], nucleus:'#5a35a8', halo:'#8a63d4' } },
+  gilded: { core:['#ffd98c','#f0b95a','#fff0c9','#e8a34c'], nucleus:'#fff7e0', halo:'#ffcf7a',
+            light:{ core:['#c98a30','#b3742a','#e0a85c','#a5641f'], nucleus:'#a5641f', halo:'#d99b45' } }
+};
+let skin = store.get('skin', 'ember');
+function skinUnlocked(id){ const s = SKINS.find(x => x.id === id); return !!s && s.un(); }
+if (!skinUnlocked(skin)) skin = 'ember';
+function skinPal(){
+  const base = PALETTES[theme];
+  if (skin === 'ember') return base;
+  const sc = SKIN_COLORS[skin];
+  if (!sc) return base;
+  const v = theme === 'light' ? sc.light : sc;
+  return Object.assign({}, base, { core: v.core, nucleus: v.nucleus, halo: v.halo });
+}
+let PAL = skinPal();
 
 /* ---------- Part 9：光影氛围设置（总开关 + 天光/四季/夜空细分） ---------- */
 const amb = Object.assign({ on: true, sky: true, season: true, night: true }, store.get('amb', {}));
@@ -1192,6 +1246,11 @@ cv.addEventListener('pointerdown', e => {
   pointerX = e.clientX; pointerY = e.clientY;
   lastMove = clock;
   firstTouch();
+  if (starGame.active){ catchStarAt(e.clientX, e.clientY); return; }
+  if (compUnlocked() && compOn && Math.hypot(e.clientX - comp.x, e.clientY - comp.y) < 30){
+    compTrick();
+    return;
+  }
   if (toy.active && Math.hypot(e.clientX - toy.x, e.clientY - toy.y) < 48){
     toy.held = true; toy.x = e.clientX; toy.y = e.clientY; toy.vx = 0; toy.vy = 0;
     sfx('boop');
@@ -1506,12 +1565,16 @@ function renderAbout(){
     '小暖已陪伴您 ' + days + ' 天 · 相遇 ' + life.visits + ' 次 · 触碰 ' + life.pokes +
     ' 次 · 喂食 ' + life.feeds + ' 颗 · 抚摸 ' + life.pets + ' 次 · 对话 ' + life.chats + ' 句 · 羁绊「' + bondTitle().n + '」' +
     ' · 🔥 连续探望 ' + life.streak + ' 天（最长 ' + life.bestStreak + ' 天）' +
-    (callName() ? ' · 小暖叫您「' + callName() + '」' : '');
+    (callName() ? ' · 小暖叫您「' + callName() + '」' : '') +
+    (compUnlocked() ? ' · ✨ 小星' + (compOn ? '在身边' : '在休息') : '');
   const sm = SEASON_META[seasonOf()], skm = skyTint();
-  $id('worldnow').textContent = '小暖的世界现在是 · ' + sm.icon + ' ' + sm.n + ' · ' + skm.icon + ' ' + skm.name;
+  const fest = festivalOf();
+  $id('worldnow').textContent = '小暖的世界现在是 · ' + sm.icon + ' ' + sm.n + ' · ' + skm.icon + ' ' + skm.name +
+    (fest ? ' · 今天是 · ' + fest.icon + ' ' + fest.n : '');
   renderNameBox();
   renderAchievements();
   renderThemePick();
+  renderSkinPick();
   renderAmbPick();
   renderStory();
   renderCaps();
@@ -1571,7 +1634,9 @@ function buildSaveData(){
     app: 'digital-life', version: VERSION, exportedAt: now(),
     life: life, log: logArr, ach: achStore, theme: theme, sound: soundOn,
     amb: Object.assign({}, amb),
-    album: album, days: dayStats, caps: caps
+    album: album, days: dayStats, caps: caps,
+    skin: skin, comp: compOn, anniv: Object.assign({}, annivStore),
+    starday: store.get('starday', ''), festday: store.get('festday', '')
   };
 }
 function downloadBlob(blob, filename){
@@ -1600,7 +1665,8 @@ function applySaveData(o){
   if (!validateSaveData(o)) return false;
   const L = Object.assign({
     v:1, bornAt:now(), lastSeen:now(), visits:0, energy:80, bond:0, pokes:0,
-    feeds:0, pets:0, chats:0, plays:0, callName:'', streak:0, bestStreak:0, lastVisitDay:''
+    feeds:0, pets:0, chats:0, plays:0, callName:'', streak:0, bestStreak:0, lastVisitDay:'',
+    starBest:0, starPlays:0
   }, o.life);
   for (const k of Object.keys(L)) life[k] = L[k];
   logArr.length = 0;
@@ -1624,7 +1690,7 @@ function applySaveData(o){
   for (const k of Object.keys(dayStats)) delete dayStats[k];
   if (o.days && typeof o.days === 'object')
     for (const k of Object.keys(o.days))
-      if (o.days[k] && typeof o.days[k] === 'object') dayStats[k] = Object.assign({ f:0, p:0, c:0, k:0, y:0, v:0 }, o.days[k]);
+      if (o.days[k] && typeof o.days[k] === 'object') dayStats[k] = Object.assign({ f:0, p:0, c:0, k:0, y:0, v:0, s:0 }, o.days[k]);
   pruneDays();
   store.set('days', dayStats);
   caps.length = 0;
@@ -1633,6 +1699,22 @@ function applySaveData(o){
       caps.push({ id: String(c.id || c.sealedAt), text: c.text.slice(0, 500), sealedAt: c.sealedAt, openAt: c.openAt, openedAt: typeof c.openedAt === 'number' ? c.openedAt : null });
   while (caps.length > CAPS_MAX) caps.shift();
   store.set('caps', caps);
+  if (typeof o.skin === 'string' && skinUnlocked(o.skin)) skin = o.skin;
+  if (!skinUnlocked(skin)) skin = 'ember';
+  store.set('skin', skin);
+  PAL = skinPal();
+  buildSprites();
+  if (typeof o.comp === 'boolean'){ compOn = o.comp; store.set('comp', compOn); }
+  for (const k of Object.keys(annivStore)) delete annivStore[k];
+  if (o.anniv && typeof o.anniv === 'object')
+    for (const k of Object.keys(o.anniv))
+      if (ANNIV_DAYS.includes(Number(k)) && typeof o.anniv[k] === 'number') annivStore[k] = o.anniv[k];
+  store.set('anniv', annivStore);
+  if (typeof o.starday === 'string') store.set('starday', o.starday);
+  if (typeof o.festday === 'string') store.set('festday', o.festday);
+  compWasLocked = !compUnlocked();
+  refreshCompBtn();
+  refreshStarBtn();
   saveLife();
   fitRadius();
   refreshMood();
@@ -1827,7 +1909,7 @@ $id('albumdl').addEventListener('click', () => {
 /* ---------- Part 10 ②：陪伴回顾（我们的故事 + 近一年热力图 + 年度报告卡） ---------- */
 function storyStats(){
   const days = Math.floor(ageMs() / 86400000);
-  const acts = life.feeds + life.pets + life.chats + life.pokes + life.plays;
+  const acts = life.feeds + life.pets + life.chats + life.pokes + life.plays + (life.starPlays || 0);
   return { days, acts, activeDays: Object.keys(dayStats).length, best: life.bestStreak || 0, ach: achCount() };
 }
 function heatData(){
@@ -1836,7 +1918,7 @@ function heatData(){
     const t = now() - i * 86400000;
     const key = dayKey(t);
     const d = dayStats[key];
-    const n = d ? (d.v||0) + (d.f||0) + (d.p||0) + (d.c||0) + (d.k||0) + (d.y||0) : 0;
+    const n = d ? (d.v||0) + (d.f||0) + (d.p||0) + (d.c||0) + (d.k||0) + (d.y||0) + (d.s||0) : 0;
     const lvl = n <= 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4;
     out.push({ key, n, lvl });
   }
@@ -1870,6 +1952,7 @@ function renderStory(){
   $id('storytimeline').textContent = unlocked.length
     ? '最近里程碑：' + unlocked.map(a => a.icon + ' ' + a.n + '（' + fmtTime(achStore[a.id]) + '）').join(' · ')
     : '里程碑还在路上…每一次互动都会被记进这里。';
+  renderAnnivRow();
   drawHeatmap();
 }
 function drawYearCard(){
@@ -2030,6 +2113,277 @@ function checkCapsules(){
 $id('btn-seal').addEventListener('click', sealCapsule);
 $id('capsel').addEventListener('change', () => { $id('capdate').hidden = $id('capsel').value !== 'custom'; });
 
+/* ---------- Part 11 ①：形态皮肤选择器（解锁条件实时判定，锁定置灰） ---------- */
+function setSkin(id){
+  if (!skinUnlocked(id)) return false;
+  if (skin === id) return true;
+  skin = id;
+  store.set('skin', skin);
+  PAL = skinPal();
+  buildSprites();
+  const s = SKINS.find(x => x.id === id);
+  addLog('🎨', '小暖换上了「' + s.n + '」形态，光有了新的颜色', 'grow');
+  showBubble('（换了新颜色的光）好看吗？', 3.5);
+  announce('已切换到「' + s.n + '」形态');
+  sfx('boop');
+  checkAchievements();
+  return true;
+}
+function renderSkinPick(){
+  const box = $id('skinpick');
+  box.textContent = '';
+  for (const s of SKINS){
+    const un = skinUnlocked(s.id);
+    const b = document.createElement('button');
+    b.className = 'tp-chip' + (s.id === skin ? ' on' : '') + (un ? '' : ' lock');
+    b.textContent = (un ? s.icon : '🔒') + ' ' + s.n + (un ? '' : ' · ' + s.d);
+    b.setAttribute('aria-pressed', String(s.id === skin));
+    if (un) b.addEventListener('click', () => { setSkin(s.id); renderSkinPick(); });
+    else b.setAttribute('aria-disabled', 'true');
+    box.appendChild(b);
+  }
+}
+
+/* ---------- Part 11 ②：伙伴小星（羁绊「亲密」解锁的小光鱼，环绕小暖游动） ---------- */
+const COMP_UNLOCK_BOND = 40;
+function compUnlocked(){ return life.bond >= COMP_UNLOCK_BOND; }
+let compOn = store.get('comp', true);
+if (typeof compOn !== 'boolean') compOn = true;
+let compWasLocked = !compUnlocked();
+const comp = { x: W * .6, y: H * .4, ang: Math.random() * Math.PI * 2, trick: 0, trickCd: 0, nibble: 0, trail: [] };
+function refreshCompBtn(){
+  const b = $id('btn-comp');
+  if (!b) return;
+  b.hidden = !compUnlocked();
+  b.setAttribute('aria-pressed', String(compOn));
+  b.style.opacity = compOn ? '' : '.5';
+}
+function toggleComp(){
+  if (!compUnlocked()){ showToast('🔒', '羁绊达到「亲密」（40）后，小星才会出现'); return false; }
+  compOn = !compOn;
+  store.set('comp', compOn);
+  refreshCompBtn();
+  if (compOn){
+    comp.x = creature.x + creature.R * 2; comp.y = creature.y;
+    comp.trail.length = 0;
+    addLog('✨', '小星游了回来，绕着小暖打转', 'care');
+    showBubble('小星来啦~（一尾小小的光）', 3.5);
+  } else {
+    showBubble('（小星去光里休息了…）', 3);
+  }
+  announce(compOn ? '伙伴小星已显示' : '伙伴小星已隐藏');
+  sfx('boop');
+  return true;
+}
+function compTrick(){
+  if (comp.trickCd > 0){ showBubble('（小星转晕啦…歇一会儿再转）', 2.5); return false; }
+  comp.trick = 1.4;
+  comp.trickCd = 30;
+  life.bond++;
+  noteDay('y');
+  addRipple(comp.x, comp.y, false);
+  addLog('✨', '小星为您转了一个圈，光尾划出一颗小星星', 'care');
+  showBubble('小星：（转圈圈）✦ 嘿嘿~', 3);
+  sfx('boop'); buzz(8);
+  checkAchievements();
+  return true;
+}
+function stepComp(dt, t){
+  if (!compUnlocked() || !compOn) return;
+  comp.trickCd = Math.max(0, comp.trickCd - dt);
+  if (comp.trick > 0) comp.trick = Math.max(0, comp.trick - dt);
+  comp.ang += dt * (comp.trick > 0 ? 9 : .9);
+  const orbR = creature.R * 1.9 + Math.sin(t * .7) * 8;
+  let tx = creature.x + Math.cos(comp.ang) * orbR;
+  let ty = creature.y + Math.sin(comp.ang) * orbR * .62 - creature.R * .2;
+  /* 偶尔凑过去抢糖粒 / 抚摸时凑热闹 */
+  if (comp.nibble > 0) comp.nibble -= dt;
+  else if (foods.length && Math.random() < dt * .5) comp.nibble = 1.2;
+  if (comp.nibble > 0 && foods.length){ tx = foods[0].x + 14; ty = foods[0].y - 10; }
+  if (petting){ tx = creature.x + creature.R * .9; ty = creature.y - creature.R * .7; }
+  const ce = Math.min(1, dt * 3);
+  comp.x += (tx - comp.x) * ce;
+  comp.y += (ty - comp.y) * ce;
+  comp.trail.push({ x: comp.x, y: comp.y, a: .5 });
+  if (comp.trail.length > 14) comp.trail.shift();
+  for (const tr of comp.trail) tr.a -= dt * 1.2;
+  while (comp.trail.length && comp.trail[0].a <= 0) comp.trail.shift();
+}
+document.getElementById('btn-comp').addEventListener('click', toggleComp);
+
+/* ---------- Part 11 ③：节日彩蛋（跨年/圣诞/情人节/万圣，限定漂浮 + 每日一次问候） ---------- */
+function festivalOf(t){
+  const d = new Date(t === undefined ? now() : t);
+  const m = d.getMonth() + 1, day = d.getDate();
+  if ((m === 12 && day === 31) || (m === 1 && day === 1)) return { id:'newyear', n:'跨年', icon:'🎊', kind:'confetti', c:'#ffd98c' };
+  if (m === 12 && (day === 24 || day === 25)) return { id:'xmas', n:'圣诞', icon:'🎄', kind:'xlight', c:'#8fe08a' };
+  if (m === 2 && day === 14) return { id:'valentine', n:'情人节', icon:'❤️', kind:'heart', c:'#ff8fa8' };
+  if (m === 10 && day === 31) return { id:'halloween', n:'万圣夜', icon:'🎃', kind:'pumpkin', c:'#ffb054' };
+  return null;
+}
+const FEST_N = REDUCED ? 0 : 14;
+const festParts = [];
+let festCur = festivalOf();
+let festSprite = null;
+let festTimer = 60;
+function makeFestSprite(kind, color){
+  const c = document.createElement('canvas');
+  c.width = c.height = SPRITE_SIZE;
+  const g = c.getContext('2d');
+  if (kind === 'heart'){
+    g.fillStyle = color; g.globalAlpha = .85;
+    g.beginPath();
+    g.moveTo(32, 46);
+    g.bezierCurveTo(10, 30, 14, 12, 32, 22);
+    g.bezierCurveTo(50, 12, 54, 30, 32, 46);
+    g.fill();
+  } else if (kind === 'confetti'){
+    g.fillStyle = color; g.globalAlpha = .9;
+    g.fillRect(24, 26, 16, 10);
+    g.globalAlpha = .5;
+    g.fillRect(28, 30, 16, 10);
+  } else if (kind === 'pumpkin'){
+    g.fillStyle = color; g.globalAlpha = .9;
+    g.beginPath(); g.ellipse(32, 34, 16, 13, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(90,50,20,.85)';
+    g.fillRect(30, 16, 4, 7);
+    g.beginPath(); g.moveTo(24, 32); g.lineTo(28, 28); g.lineTo(30, 32); g.fill();
+    g.beginPath(); g.moveTo(34, 32); g.lineTo(38, 28); g.lineTo(40, 32); g.fill();
+  } else {
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 26);
+    grad.addColorStop(0, hexToRgba(color, 1));
+    grad.addColorStop(.4, hexToRgba(color, .5));
+    grad.addColorStop(1, hexToRgba(color, 0));
+    g.fillStyle = grad; g.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+  }
+  return c;
+}
+function seedFest(){
+  festCur = festivalOf();
+  festSprite = festCur ? makeFestSprite(festCur.kind, festCur.c) : null;
+  festParts.length = 0;
+  if (!festCur) return;
+  for (let i = 0; i < FEST_N; i++){
+    festParts.push({
+      x: Math.random() * W, y: Math.random() * H,
+      v: 12 + Math.random() * 18, sz: 10 + Math.random() * 12,
+      ph: Math.random() * Math.PI * 2, rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - .5) * 2, a: .3 + Math.random() * .3
+    });
+  }
+}
+seedFest();
+
+/* ---------- Part 11 ④：陪伴纪念日（1/7/30/100/200/365 天，庆祝仪式 + 徽章行） ---------- */
+const ANNIV_DAYS = [1, 7, 30, 100, 200, 365];
+const annivStore = store.get('anniv', {});
+function checkAnniversary(){
+  const days = Math.floor(ageMs() / 86400000);
+  if (!ANNIV_DAYS.includes(days) || annivStore[days]) return false;
+  annivStore[days] = now();
+  store.set('anniv', annivStore);
+  showToast('💝', '今天是我们相伴的第 ' + days + ' 天');
+  showBubble('💝 ' + days + ' 天了…谢谢您一直都在。', 6);
+  glowBoost = 1;
+  addRipple(creature.x, creature.y, true);
+  addLog('💝', '相伴 ' + days + ' 天纪念日，小暖的光为您亮了一整圈', 'grow');
+  announce('相伴 ' + days + ' 天纪念日');
+  sfx('chat'); buzz(12);
+  queuePhoto('grow', '💝 相伴 ' + days + ' 天');
+  return true;
+}
+function renderAnnivRow(){
+  const box = $id('annivrow');
+  box.textContent = '';
+  for (const d of ANNIV_DAYS){
+    const s = document.createElement('span');
+    s.className = 'anniv-badge' + (annivStore[d] ? ' on' : '');
+    s.textContent = (annivStore[d] ? '💝' : '🔒') + ' ' + d + ' 天';
+    box.appendChild(s);
+  }
+}
+
+/* ---------- Part 11 ⑤：每日捕星签到（20 秒流星小游戏，每天一次，按得分结算） ---------- */
+const STAR_GAME_SECS = 20;
+const starGame = { active: false, t: 0, score: 0, combo: 0, maxCombo: 0, stars: [], spawn: 0 };
+function starPlayedToday(){ return store.get('starday', '') === todayKey; }
+function refreshStarBtn(){
+  const b = $id('btn-star');
+  if (b) b.style.opacity = starPlayedToday() ? '.5' : '';
+}
+function startStarGame(){
+  if (starGame.active) return false;
+  if (starPlayedToday()){ showToast('🌠', '今天的捕星已经完成啦，明天再来'); return false; }
+  starGame.active = true;
+  starGame.t = STAR_GAME_SECS;
+  starGame.score = 0; starGame.combo = 0; starGame.maxCombo = 0;
+  starGame.stars.length = 0; starGame.spawn = 0;
+  firstTouch();
+  showBubble('🌠 流星雨来啦！20 秒，轻点接住星星~', 4);
+  addLog('🌠', '每日捕星开始，流星划过小暖的夜空', 'care');
+  announce('捕星游戏开始，20 秒内轻点接住坠落的星星');
+  sfx('boop');
+  return true;
+}
+function endStarGame(){
+  if (!starGame.active) return false;
+  starGame.active = false;
+  store.set('starday', todayKey);
+  life.starPlays = (life.starPlays || 0) + 1;
+  life.starBest = Math.max(life.starBest || 0, starGame.score);
+  const gainE = Math.min(24, 4 + starGame.score * 2);
+  const gainB = Math.min(3, Math.floor(starGame.score / 5));
+  life.energy = Math.min(100, life.energy + gainE);
+  life.bond += gainB;
+  noteDay('s');
+  glowBoost = 1;
+  addRipple(creature.x, creature.y, true);
+  addLog('🌠', '您接住了 ' + starGame.score + ' 颗流星（最高连击 ' + starGame.maxCombo + '），小暖能量 +' + gainE, 'care');
+  showToast('🌠', '捕到 ' + starGame.score + ' 颗 · 能量 +' + gainE + (gainB ? ' · 羁绊 +' + gainB : ''));
+  showBubble(starGame.score >= 10 ? '哇…满天星星都被您接住了！' : '（抱着星星发光）谢谢您~', 4);
+  sfx('feed'); buzz(12);
+  checkAchievements();
+  refreshStarBtn();
+  saveLife();
+  return true;
+}
+function catchStarAt(x, y){
+  for (let i = starGame.stars.length - 1; i >= 0; i--){
+    const s = starGame.stars[i];
+    if (Math.hypot(x - s.x, y - s.y) < s.r + 18){
+      starGame.stars.splice(i, 1);
+      starGame.score++;
+      starGame.combo++;
+      starGame.maxCombo = Math.max(starGame.maxCombo, starGame.combo);
+      addRipple(s.x, s.y, false);
+      sfx('boop'); buzz(8);
+      return true;
+    }
+  }
+  return false;
+}
+function stepStarGame(dt, t){
+  if (!starGame.active) return;
+  starGame.t -= dt;
+  starGame.spawn -= dt;
+  if (starGame.spawn <= 0){
+    starGame.spawn = .55 + Math.random() * .4;
+    starGame.stars.push({
+      x: W * (.1 + Math.random() * .8), y: -20,
+      vy: 120 + Math.random() * 140, r: 16 + Math.random() * 8,
+      tw: Math.random() * 6
+    });
+  }
+  for (let i = starGame.stars.length - 1; i >= 0; i--){
+    const s = starGame.stars[i];
+    s.y += s.vy * dt;
+    s.x += Math.sin(t * 2 + s.tw) * 20 * dt;
+    if (s.y > H + 30){ starGame.stars.splice(i, 1); starGame.combo = 0; }
+  }
+  if (starGame.t <= 0) endStarGame();
+}
+document.getElementById('btn-star').addEventListener('click', startStarGame);
+
 function openAbout(){ renderAbout(); aboutov.hidden = false; focusEl($id('aboutclose')); }
 function closeAbout(){ aboutov.hidden = true; focusEl($id('btn-about')); }
 $id('btn-about').addEventListener('click', openAbout);
@@ -2056,6 +2410,7 @@ function toggleHud(){
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
+    if (starGame.active){ endStarGame(); return; }
     if (!albumov.hidden){ if (!$id('albumview').hidden) closePhoto(); else closeAlbum(); }
     else if (!aboutov.hidden) closeAbout();
     else if (!logov.hidden) closeLog();
@@ -2073,6 +2428,8 @@ document.addEventListener('keydown', e => {
   else if (k === 'c') toggleChat();
   else if (k === 'l') openLog();
   else if (k === 'g') openAlbum();
+  else if (k === 'x') startStarGame();
+  else if (k === 'y') toggleComp();
   else if (k === 'a') openAbout();
   else if (k === 't') toggleTheme();
   else if (k === 's') toggleSound();
@@ -2090,7 +2447,7 @@ btnSound.addEventListener('click', toggleSound);
 function setTheme(t){
   if (!PALETTES[t]) return;
   theme = t;
-  PAL = PALETTES[t];
+  PAL = skinPal();
   document.documentElement.dataset.theme = t;
   buildSprites();
   store.set('theme', t);
@@ -2144,6 +2501,8 @@ refreshSoundBtn();
 refreshThemeBtn();
 refreshToyBtn();
 refreshAmbBtn();
+refreshCompBtn();
+refreshStarBtn();
 
 /* ---------- HUD ---------- */
 const hudEl = $id('hud');
@@ -2222,7 +2581,7 @@ function step(dt){
   saveTimer += dt;
   if (saveTimer >= 30){ saveTimer = 0; saveLife(); }
   capTimer -= dt;
-  if (capTimer <= 0){ checkCapsules(); capTimer = 1; }
+  if (capTimer <= 0){ checkCapsules(); checkAnniversary(); capTimer = 1; }
 
   life.energy = Math.max(5, life.energy - dt / 120);
   feedCd = Math.max(0, feedCd - dt);
@@ -2344,6 +2703,23 @@ function step(dt){
         if (p.y > H + 14) p.y = -14;
       }
     }
+    /* 节日限定漂浮（Part 11 ③）：跟随四季开关，每分钟核对节日换场 */
+    festTimer -= dt;
+    if (festTimer <= 0){
+      festTimer = 60;
+      const fc = festivalOf();
+      if ((fc ? fc.id : '') !== (festCur ? festCur.id : '')) seedFest();
+    }
+    if (amb.on && amb.season && festCur){
+      for (const p of festParts){
+        p.y += p.v * dt * (sleeping ? .6 : 1);
+        p.x += Math.sin(t * .8 + p.ph) * 16 * dt;
+        p.rot += p.vr * dt;
+        if (p.y > H + 14){ p.y = -14; p.x = Math.random() * W; }
+        if (p.x < -14) p.x = W + 14;
+        if (p.x > W + 14) p.x = -14;
+      }
+    }
     /* 夜空流星 / 白昼金色光尘（Part 9） */
     if (amb.on && amb.night){
       const sph = skyPhase();
@@ -2459,6 +2835,10 @@ function step(dt){
     }
   }
   if (toyExcite > 0) toyExcite = Math.max(0, toyExcite - dt);
+
+  /* 伙伴小星环绕 + 每日捕星（Part 11 ②⑤） */
+  stepComp(dt, t);
+  stepStarGame(dt, t);
 
   /* 自主小心思：闲置冒想法 + 开心扭动 + 休眠哈欠（Part 8） */
   if (thoughtLogCd > 0) thoughtLogCd -= dt;
@@ -2617,6 +2997,18 @@ function draw(){
       ctx.restore();
     }
   }
+  /* 节日限定漂浮：彩纸/灯串/爱心/南瓜灯（Part 11 ③） */
+  if (amb.on && amb.season && !REDUCED && perf.level < 2 && festSprite && festCur){
+    for (const p of festParts){
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (festCur.kind !== 'xlight') ctx.rotate(p.rot);
+      const fa = festCur.kind === 'xlight' ? p.a * (.4 + .6 * Math.max(0, Math.sin(t * 1.6 + p.ph))) : p.a;
+      ctx.globalAlpha = Math.max(0, Math.min(1, fa));
+      ctx.drawImage(festSprite, -p.sz / 2, -p.sz / 2, p.sz, p.sz);
+      ctx.restore();
+    }
+  }
   ctx.globalAlpha = 1;
 
   ctx.globalCompositeOperation = PAL.composite;
@@ -2694,6 +3086,27 @@ function draw(){
     drawSprite(SPRITES.nucleus, toy.x, toy.y, 15, 1);
   }
 
+  /* 伙伴小星：光尾 + 小光鱼（Part 11 ②） */
+  if (compUnlocked() && compOn){
+    for (const tr of comp.trail) drawSprite(SPRITES.core[2], tr.x, tr.y, 10, Math.max(0, tr.a) * .5);
+    const dir = comp.ang + Math.PI / 2;
+    const wob = comp.trick > 0 ? 1.5 : 1;
+    drawSprite(SPRITES.halo, comp.x, comp.y, 46 * wob, .35 * DIM);
+    drawSprite(SPRITES.core[2], comp.x - Math.cos(dir) * 11, comp.y - Math.sin(dir) * 11, 12, .8);
+    drawSprite(SPRITES.core[0], comp.x, comp.y, 22 * wob, .95);
+    drawSprite(SPRITES.nucleus, comp.x + Math.cos(dir) * 4, comp.y + Math.sin(dir) * 4, 8, 1);
+  }
+
+  /* 每日捕星：坠落的流星（Part 11 ⑤） */
+  if (starGame.active){
+    for (const s of starGame.stars){
+      const sa = .7 + .3 * Math.sin(t * 6 + s.tw);
+      drawSprite(SPRITES.gold, s.x, s.y - s.r * 1.1, s.r * 1.8, .35);
+      drawSprite(SPRITES.gold, s.x, s.y, s.r * 3.2, .8 * sa);
+      drawSprite(SPRITES.nucleus, s.x, s.y, s.r, sa);
+    }
+  }
+
   if (zzz.length){
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = PAL.zzz;
@@ -2714,6 +3127,16 @@ function draw(){
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+
+  /* 捕星 HUD：倒计时 + 得分 + 连击（Part 11 ⑤） */
+  if (starGame.active){
+    ctx.fillStyle = theme === 'light' ? '#b34a1a' : '#ffd9a0';
+    ctx.font = '600 15px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🌠 ' + Math.max(0, Math.ceil(starGame.t)) + 's · 已接 ' + starGame.score +
+      (starGame.combo >= 2 ? ' · 连击 ×' + starGame.combo : ''), W / 2, 64);
+    ctx.textAlign = 'start';
+  }
 
   drawEcg();
 }
@@ -2773,6 +3196,14 @@ if (!isFirstBirth && isBirthday()){
   addLog('🎂', '小暖的生日，您来了。又一起长大了一岁', 'grow');
   queuePhoto('grow', '🎂 生日纪念');
 }
+/* 节日问候：每天一次，节日限定留影（Part 11 ③） */
+const festToday = festivalOf();
+if (festToday && !isFirstBirth && store.get('festday', '') !== todayKey){
+  store.set('festday', todayKey);
+  showBubble(festToday.icon + ' 今天是' + festToday.n + '，小暖陪您一起过~', 5.5);
+  addLog(festToday.icon, festToday.n + '快乐！小暖的世界也挂上了节日的光', 'grow');
+  queuePhoto('grow', festToday.icon + ' ' + festToday.n + '限定');
+}
 if (!isFirstBirth && awayMs > 24 * 3600000)
   addLog('🚪', '久别重逢，第 ' + life.visits + ' 次相遇', 'visit');
 const prevStageName = stageOf((prevLastSeen - life.bornAt) / 86400000).n;
@@ -2801,6 +3232,7 @@ if (!isFirstBirth && awayMs > 6 * 3600000){
 }
 noteDay('v');
 checkCapsules();
+checkAnniversary();
 checkAchievements();
 saveLife();
 
