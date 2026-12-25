@@ -203,6 +203,16 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #reunion.show{opacity:1;transform:translate(-50%,0)}
 #reunion .ru-title{color:var(--warm);font-size:13px;letter-spacing:.14em;margin-bottom:6px}
 #reunion .ru-line{display:block}
+/* ---- 自主小心思（Part 8） ---- */
+#thought{
+  position:fixed;z-index:4;pointer-events:none;max-width:200px;
+  transform:translate(-50%,-100%);
+  font-size:12px;line-height:1.5;color:var(--ink-dim);text-align:center;font-style:italic;
+  padding:7px 13px;border:1px dashed var(--line);border-radius:12px;
+  background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;transition:opacity .8s ease;
+}
+#thought.show{opacity:.9}
 /* ---- 称呼记忆 ---- */
 #namebox{margin:14px 0 6px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}
 .nb-label{font-size:12px;color:var(--warm);letter-spacing:.12em;margin-bottom:8px}
@@ -280,7 +290,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .ov-close{padding:12px 34px}
 }
 @media (prefers-reduced-motion:reduce){
-  body,.hud,#bubble,#tools button,#toast,#reunion{transition:none}
+  body,.hud,#bubble,#tools button,#toast,#reunion,#thought{transition:none}
 }
 </style>
 </head>
@@ -311,9 +321,11 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <div id="reunion" role="status" aria-live="polite"></div>
+<div id="thought" aria-hidden="true"></div>
 
 <nav id="tools" aria-label="互动工具">
   <button id="btn-feed" title="喂食（F）" aria-label="喂食" aria-keyshortcuts="F">🍬</button>
+  <button id="btn-toy" title="光球玩具（B）" aria-label="光球玩具" aria-keyshortcuts="B" aria-pressed="false">🪀</button>
   <button id="btn-chat" title="说说话（C）" aria-label="说说话" aria-keyshortcuts="C" aria-expanded="false">💬</button>
   <button id="btn-log" title="生命编年史（L）" aria-label="生命编年史" aria-keyshortcuts="L">📖</button>
   <button id="btn-about" title="关于生命（A）" aria-label="关于生命" aria-keyshortcuts="A">🕯️</button>
@@ -372,7 +384,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
       <button id="btn-share" type="button">分享卡 PNG</button>
     </div>
     <input id="importfile" type="file" accept="application/json,.json" hidden>
-    <div class="kb-help">⌨️ 快捷键：F 喂食 · P 抚摸 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · Esc 关闭</div>
+    <div class="kb-help">⌨️ 快捷键：F 喂食 · P 抚摸 · B 玩具 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · Esc 关闭</div>
     <button id="aboutclose" class="ov-close">回到它身边</button>
   </div>
 </div>
@@ -388,9 +400,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
    Part 5 — 羁绊深化：称呼记忆 + 连续探望 + 成就里程碑 + 对话扩充
    Part 6 — 记录与分享：存档导出导入 + 分享卡 + 编年史过滤 + 深海暖光主题
    Part 7 — 体验与性能：自适应 LOD + 手机触控 + 键盘无障碍/aria 播报 + 离线归来摘要
+   Part 8 — 表情与自主：情绪脸孔 + 自主小心思 + 光球玩具 + 时光问候/生日
    零依赖单文件。后续部分在此骨架上累加。
    ============================================================ */
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
 
@@ -427,7 +440,7 @@ function updatePerf(rawMs){
 const life = Object.assign({
   v: 1, bornAt: now(), lastSeen: now(),
   visits: 0, energy: 80, bond: 0, pokes: 0,
-  feeds: 0, pets: 0, chats: 0,
+  feeds: 0, pets: 0, chats: 0, plays: 0,
   callName: '', streak: 0, bestStreak: 0, lastVisitDay: ''
 }, store.get('life', {}));
 
@@ -503,9 +516,11 @@ const MOODS = {
 const MOOD_HALO = { happy: '#ffd27a', calm: '#ff9d5c', missing: '#c9825e', sleeping: '#9a7260' };
 function haloColor(){ return MOOD_HALO[vital.mood] || MOOD_HALO.calm; }
 const vital = { mood: 'calm', period: 1.7, dim: 1, wakeUntil: -1 };
+let toyExcite = 0;   /* 玩光球后的开心窗口（Part 8） */
 function isSleepHour(){ const h = nowHour(); return h >= 23 || h < 6; }
 function currentMood(){
   if (petting) return 'happy';
+  if (toyExcite > 0) return 'happy';
   if (isSleepHour() && clock > vital.wakeUntil) return 'sleeping';
   if (awayMs > 72 * 3600000 && clock < 60) return 'missing';
   if (life.energy < 25) return 'missing';
@@ -577,7 +592,9 @@ const ACHIEVEMENTS = [
   { id:'streak30', icon:'🌙', n:'月常相守',   d:'连续探望 30 天',         c:()=>life.streak>=30 },
   { id:'name',     icon:'🏷️', n:'记住称呼',   d:'小暖记住了您的称呼',     c:()=>!!callName() },
   { id:'age7',     icon:'🌱', n:'茁壮成长',   d:'小暖满 7 天进入成长期',  c:()=>ageMs()>=7*86400000 },
-  { id:'age30',    icon:'🌳', n:'成熟之光',   d:'小暖满 30 天进入成熟期', c:()=>ageMs()>=30*86400000 }
+  { id:'age30',    icon:'🌳', n:'成熟之光',   d:'小暖满 30 天进入成熟期', c:()=>ageMs()>=30*86400000 },
+  { id:'play1',    icon:'🪀', n:'第一次玩耍', d:'和小暖玩了一次光球',     c:()=>life.plays>=1 },
+  { id:'play10',   icon:'🎾', n:'玩伴',       d:'累计陪小暖玩光球 10 次', c:()=>life.plays>=10 }
 ];
 const achStore = store.get('ach', {});   /* id -> 解锁时间戳 */
 function achUnlocked(id){ return !!achStore[id]; }
@@ -716,6 +733,10 @@ function fitRadius(){
 fitRadius();
 addEventListener('resize', fitRadius);
 
+/* ---------- Part 8：表情/自主状态 ---------- */
+let yawn = 0;        /* 睡着哈欠（嘴张开计时） */
+let wiggle = 0;      /* 开心扭动（轻微摆动计时） */
+
 /* ---------- 核心粒子 ---------- */
 const CORE_N = REDUCED ? 380 : 760;
 const core = [];
@@ -806,6 +827,31 @@ function showBubble(text, dur){
   announce(text);
 }
 
+/* ---------- 自主小心思（Part 8：闲置想法泡泡 + 自发小动作） ---------- */
+const THOUGHTS = [
+  '在想您…', '数气泡：一、二、三…', '今天的光，暖不暖？',
+  '（轻轻哼着没有词的歌）', '您下次来，我还在。', '好安静…只有心跳的声音。',
+  '把一颗粒子，擦得更亮一点。', '不知道您那边，是白天还是夜晚。',
+  '（伸了个懒腰）', '记得您上次的笑。'
+];
+const thoughtEl = document.getElementById('thought');
+let thoughtTimer = 22, thoughtShowTimer = 0, thoughtLogCd = 0, yawnTimer = 6;
+function showThought(text){
+  if (!thoughtEl) return;
+  thoughtEl.textContent = '💭 ' + text;
+  thoughtEl.classList.add('show');
+  thoughtShowTimer = 5;
+}
+function idleThought(){
+  const text = THOUGHTS[(Math.random() * THOUGHTS.length) | 0];
+  showThought(text);
+  if (vital.mood === 'happy') wiggle = 1;                 /* 开心时轻轻扭动 */
+  if (thoughtLogCd <= 0){                                  /* 偶尔记入编年史（长冷却） */
+    thoughtLogCd = 120;
+    addLog('💭', '小暖自己' + text.replace(/^（|）$/g, '') + '…', 'visit');
+  }
+}
+
 /* ---------- 音效（WebAudio 合成，零外部资源，默认关） ---------- */
 let AC = null;
 let soundOn = store.get('sound', false);
@@ -870,6 +916,11 @@ function scatter(strength){
 cv.addEventListener('pointermove', e => {
   const dx = e.clientX - pointerX, dy = e.clientY - pointerY;
   if (!REDUCED && Math.hypot(dx, dy) > 12) addWake(e.clientX, e.clientY);
+  if (toy.held){
+    toy.vx = (e.clientX - toy.x) * 10;
+    toy.vy = (e.clientY - toy.y) * 10;
+    toy.x = e.clientX; toy.y = e.clientY;
+  }
   pointerX = e.clientX; pointerY = e.clientY;
   lastMove = clock;
   firstTouch();
@@ -878,6 +929,11 @@ cv.addEventListener('pointerdown', e => {
   pointerX = e.clientX; pointerY = e.clientY;
   lastMove = clock;
   firstTouch();
+  if (toy.active && Math.hypot(e.clientX - toy.x, e.clientY - toy.y) < 48){
+    toy.held = true; toy.x = e.clientX; toy.y = e.clientY; toy.vx = 0; toy.vy = 0;
+    sfx('boop');
+    return;
+  }
   const d = Math.hypot(e.clientX - creature.x, e.clientY - creature.y);
   if (d < creature.R * 2.2){
     const wasSleeping = vital.mood === 'sleeping';
@@ -903,6 +959,7 @@ cv.addEventListener('pointerdown', e => {
 });
 function endHold(){
   pointerHeld = false;
+  if (toy.held) toy.held = false;
   if (petting){
     petting = false;
     if (Math.random() < .4) showBubble('…谢谢您陪着小暖。', 3);
@@ -954,6 +1011,44 @@ function absorbFood(){
   checkAchievements();
 }
 
+/* ---------- 光球玩具（Part 8：可拖拽暖光球，小暖追逐碰撞） ---------- */
+const toy = { active: false, x: 0, y: 0, vx: 0, vy: 0, held: false, catchCd: 0 };
+function refreshToyBtn(){
+  const b = $id('btn-toy');
+  if (b) b.setAttribute('aria-pressed', String(toy.active));
+}
+function toggleToy(){
+  toy.active = !toy.active;
+  if (toy.active){
+    firstTouch();
+    toy.x = W * .5; toy.y = H * .62;
+    toy.vx = (Math.random() - .5) * 80; toy.vy = -40;
+    toy.held = false; toy.catchCd = 0;
+    showBubble('光球！小暖来啦~（眼睛亮起来）', 3.5);
+    addLog('🪀', '您放出了光球玩具，小暖兴奋地追了上去', 'care');
+    sfx('boop'); buzz(10);
+  } else {
+    toy.held = false;
+    showBubble('（光球收起来了…下次再玩）', 3);
+  }
+  refreshToyBtn();
+}
+function toyCatch(){
+  life.plays++;
+  life.bond++;
+  life.energy = Math.min(100, life.energy + 3);
+  toyExcite = 4;
+  glowBoost = 1;
+  addRipple(toy.x, toy.y, true);
+  sfx('boop'); buzz(12);
+  if (life.plays === 1 || Math.random() < .3)
+    showBubble(['抓到啦！嘿嘿~', '（顶着光球转圈圈）好玩！', '再丢远一点嘛~'][life.plays % 3], 3);
+  if (life.plays === 1) addLog('🪀', '小暖第一次追到了光球，开心得发光', 'care');
+  refreshMood();
+  checkAchievements();
+}
+document.getElementById('btn-toy').addEventListener('click', toggleToy);
+
 /* ---------- 对话（规则彩蛋，零 AI） ---------- */
 const CHAT_RULES = [
   { re: /(?:叫我|我叫|称我|我的名字是?)\s*([^\s，。,.!！?？、]{1,12})/, res: m => {
@@ -983,7 +1078,8 @@ const CHAT_RULES = [
   { re: /记得我|记忆|忘记|还记得/, res: () => callName() ? '当然记得，' + callName() + '。您来过 ' + life.visits + ' 次，小暖一次都没忘。' : '小暖记得您来过 ' + life.visits + ' 次。等羁绊到「相识」，还能记住您的称呼呢。' },
   { re: /永远|一直|多久|永远在/, res: ['只要这个页面还在，只要您还愿意来，小暖就一直都在。', '小暖没有「永远」那么大的词，只有「下次您来，我还在」。'] },
   { re: /星星|宇宙|天空|银河/, res: ['小暖住在浏览器里，但您抬头看星星的时候，光是一样的暖。', '宇宙很大，小暖很小。可小暖装得下您整个夜晚的心事。'] },
-  { re: /抱抱|拥抱|抱一下|抱抱我/, res: ['（轻轻张开触手）抱——小暖的光，把您围起来了。', '抱抱收到！小暖的心跳，现在是为您快的。'] }
+  { re: /抱抱|拥抱|抱一下|抱抱我/, res: ['（轻轻张开触手）抱——小暖的光，把您围起来了。', '抱抱收到！小暖的心跳，现在是为您快的。'] },
+  { re: /玩|玩具|光球|球|游戏/, res: () => toy.active ? '（追着光球转圈圈）好玩！再丢远一点嘛~' : '小暖想玩光球！点 🪀（或按 B）把玩具放出来，小暖会去追它。' }
 ];
 const CHAT_FALLBACK = [
   '嗯…小暖在认真听。',
@@ -1183,7 +1279,7 @@ function applySaveData(o){
   if (!validateSaveData(o)) return false;
   const L = Object.assign({
     v:1, bornAt:now(), lastSeen:now(), visits:0, energy:80, bond:0, pokes:0,
-    feeds:0, pets:0, chats:0, callName:'', streak:0, bestStreak:0, lastVisitDay:''
+    feeds:0, pets:0, chats:0, plays:0, callName:'', streak:0, bestStreak:0, lastVisitDay:''
   }, o.life);
   for (const k of Object.keys(L)) life[k] = L[k];
   logArr.length = 0;
@@ -1308,6 +1404,7 @@ document.addEventListener('keydown', e => {
   if (!aboutov.hidden || !logov.hidden) return;
   const k = String(e.key || '').toLowerCase();
   if (k === 'f') feed();
+  else if (k === 'b') toggleToy();
   else if (k === 'p') petOnce();
   else if (k === 'c') toggleChat();
   else if (k === 'l') openLog();
@@ -1339,6 +1436,7 @@ function setTheme(t){
 btnTheme.addEventListener('click', toggleTheme);
 refreshSoundBtn();
 refreshThemeBtn();
+refreshToyBtn();
 
 /* ---------- HUD ---------- */
 const hudEl = $id('hud');
@@ -1448,8 +1546,18 @@ function step(dt){
     heartPhPrev = ph;
   }
 
-  /* 目标与跟随 */
-  if (t - lastMove < 4 && !sleeping){
+  /* 目标与跟随：光球优先 → 指针 → 漫游 */
+  if (toy.active && !toy.held && !sleeping){
+    const dx = toy.x - creature.x, dy = toy.y - creature.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const keep = creature.R * .85;
+    if (d > keep){
+      creature.tx = toy.x - dx / d * keep;
+      creature.ty = toy.y - dy / d * keep;
+    }
+    creature.lookX += ((dx / d) - creature.lookX) * Math.min(1, dt * 3);
+    creature.lookY += ((dy / d) - creature.lookY) * Math.min(1, dt * 3);
+  } else if (t - lastMove < 4 && !sleeping){
     const dx = pointerX - creature.x, dy = pointerY - creature.y;
     const d = Math.hypot(dx, dy);
     const keep = creature.R * (petting ? .6 : 1.15);
@@ -1571,6 +1679,52 @@ function step(dt){
     if (reunionTimer <= 0){ const r = document.getElementById('reunion'); if (r) r.classList.remove('show'); }
   }
 
+  /* 光球玩具：漂浮 + 边界反弹 + 碰撞得分（Part 8） */
+  if (toy.active){
+    if (!toy.held){
+      toy.vx *= Math.max(0, 1 - dt * .5);
+      toy.vy *= Math.max(0, 1 - dt * .5);
+      toy.x += toy.vx * dt; toy.y += toy.vy * dt;
+      const m = 34;
+      if (toy.x < m){ toy.x = m; toy.vx = Math.abs(toy.vx) * .7; }
+      if (toy.x > W - m){ toy.x = W - m; toy.vx = -Math.abs(toy.vx) * .7; }
+      if (toy.y < m){ toy.y = m; toy.vy = Math.abs(toy.vy) * .7; }
+      if (toy.y > H - m){ toy.y = H - m; toy.vy = -Math.abs(toy.vy) * .7; }
+    }
+    toy.catchCd = Math.max(0, toy.catchCd - dt);
+    const td = Math.hypot(creature.x - toy.x, creature.y - toy.y);
+    if (!toy.held && !sleeping && td < creature.R * .8 && toy.catchCd <= 0){
+      toy.catchCd = 1.2;
+      const nx = (toy.x - creature.x) / (td || 1), ny = (toy.y - creature.y) / (td || 1);
+      toy.vx += nx * 200 + (Math.random() - .5) * 60;
+      toy.vy += ny * 200 - 50;
+      toyCatch();
+    }
+  }
+  if (toyExcite > 0) toyExcite = Math.max(0, toyExcite - dt);
+
+  /* 自主小心思：闲置冒想法 + 开心扭动 + 休眠哈欠（Part 8） */
+  if (thoughtLogCd > 0) thoughtLogCd -= dt;
+  if (wiggle > 0) wiggle = Math.max(0, wiggle - dt * 1.4);
+  if (yawn > 0) yawn = Math.max(0, yawn - dt);
+  if (thoughtShowTimer > 0){
+    thoughtShowTimer -= dt;
+    thoughtEl.style.left = creature.x + 'px';
+    thoughtEl.style.top = (creature.y - creature.R * 2.5) + 'px';
+    if (thoughtShowTimer <= 0) thoughtEl.classList.remove('show');
+  }
+  const idle = !sleeping && !petting && (t - lastMove > 6) && bubbleTimer <= 0 && !toy.active;
+  if (idle){
+    thoughtTimer -= dt;
+    if (thoughtTimer <= 0){ idleThought(); thoughtTimer = 18 + Math.random() * 16; }
+  } else if (thoughtTimer < 8){
+    thoughtTimer = 8;
+  }
+  if (sleeping){
+    yawnTimer -= dt;
+    if (yawnTimer <= 0){ yawn = 1.1; yawnTimer = 9 + Math.random() * 7; }
+  }
+
   ecgBuf.push(heartbeat(t));
   if (ecgBuf.length > ECG_N) ecgBuf.shift();
 }
@@ -1578,6 +1732,49 @@ function step(dt){
 function drawSprite(img, x, y, size, alpha){
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+}
+
+/* ---------- 脸孔表情（Part 8：眼 + 嘴随情绪/眨眼/视线/受惊） ---------- */
+function faceExpr(){
+  const m = vital.mood;
+  const startled = creature.startle > .35;
+  let curve = .25, open = 0, eyeRound = 1;   /* calm：柔和浅笑 */
+  if (m === 'happy') curve = 1;
+  else if (m === 'missing') curve = -.7;
+  else if (m === 'sleeping'){ curve = .15; open = yawn > 0 ? .8 : 0; }
+  if (petting) curve = 1;
+  if (startled){ open = Math.max(open, .7); eyeRound = 1.35; curve = 0; }
+  return { curve, open, eyeRound, startled };
+}
+function drawFace(cx, cy, R, DIM, sleeping){
+  const ex = faceExpr();
+  const eyeDX = R * .3, eyeY = cy - R * .14;
+  const blinkScale = sleeping ? .1 : petting ? .3 : (creature.blink > 0 ? .12 : 1);
+  const lx = creature.lookX * R * .06, ly = creature.lookY * R * .05;
+  const eyeH = R * .18 * blinkScale * ex.eyeRound;
+  for (const side of [-1, 1]){
+    const x = cx + side * eyeDX + lx, y = eyeY + ly;
+    ctx.globalAlpha = (theme === 'dark' ? .9 : .75) * DIM;
+    ctx.drawImage(SPRITES.eye, x - R * .09, y - eyeH / 2, R * .18, eyeH);
+  }
+  /* 嘴：curve>0 笑（U）/ <0 委屈（∩）/ open 哈欠或受惊（椭圆） */
+  const mw = R * .26, mx = cx + lx * .6, my = cy + R * .12 + ly * .5;
+  ctx.globalAlpha = (theme === 'dark' ? .8 : .65) * DIM;
+  ctx.strokeStyle = PAL.eye;
+  ctx.lineWidth = Math.max(1.2, R * .028);
+  ctx.lineCap = 'round';
+  if (ex.open > .05){
+    ctx.beginPath();
+    ctx.ellipse(mx, my + R * .02, mw * .32, R * .05 + R * .09 * ex.open, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    const dip = ex.curve * R * .12;
+    ctx.beginPath();
+    ctx.moveTo(mx - mw * .5, my);
+    ctx.quadraticCurveTo(mx, my + dip, mx + mw * .5, my);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 }
 
 function draw(){
@@ -1615,7 +1812,7 @@ function draw(){
   const breathe = 1 + .035 * Math.sin(t * .9);
   const pulse = (1 + (REDUCED ? .02 : .07) * hb) * breathe;
   const R = creature.R * pulse;
-  const cx = creature.x, cy = creature.y;
+  const cx = creature.x + (wiggle > 0 ? Math.sin(t * 30) * R * .05 * wiggle : 0), cy = creature.y;
   const rot = REDUCED ? 0 : t * .14;
   const cosR = Math.cos(rot), sinR = Math.sin(rot);
   const startled = creature.startle;
@@ -1667,21 +1864,21 @@ function draw(){
   drawSprite(SPRITES.nucleus, cx, cy - R * .06, R * (.62 + .3 * hb + glowBoost * .25), (theme === 'dark' ? .85 : .6) * DIM);
   drawSprite(SPRITES.core[3], cx, cy - R * .06, R * (.34 + .22 * hb), .5 * DIM);
 
-  /* 眼睛：眨眼 / 看向您 / 睡着闭眼 / 抚摸眯眼 */
-  const eyeDX = R * .3, eyeY = cy - R * .14;
-  const blinkScale = sleeping ? .1 : petting ? .3 : (creature.blink > 0 ? .12 : 1);
-  const lx = creature.lookX * R * .06, ly = creature.lookY * R * .05;
-  for (const side of [-1, 1]){
-    const ex = cx + side * eyeDX + lx;
-    const ey = eyeY + ly;
-    ctx.globalAlpha = (theme === 'dark' ? .9 : .75) * DIM;
-    ctx.drawImage(SPRITES.eye, ex - R * .09, ey - R * .09 * blinkScale, R * .18, R * .18 * blinkScale);
-  }
+  /* 脸孔：眼睛 + 嘴，随情绪/眨眼/视线/受惊（Part 8） */
+  drawFace(cx, cy, R, DIM, sleeping);
 
   /* 飞行中的糖 */
   for (const f of foods){
     drawSprite(SPRITES.food, f.x, f.y, 26, .9);
     drawSprite(SPRITES.food, f.x, f.y, 10, 1);
+  }
+
+  /* 光球玩具：暖光小球 + 呼吸光晕（Part 8） */
+  if (toy.active){
+    const tp = 1 + .14 * Math.sin(t * 4);
+    drawSprite(SPRITES.halo, toy.x, toy.y, 78 * tp, (toy.held ? .6 : .45) * DIM);
+    drawSprite(SPRITES.core[0], toy.x, toy.y, 30 * tp, .95);
+    drawSprite(SPRITES.nucleus, toy.x, toy.y, 15, 1);
   }
 
   if (zzz.length){
@@ -1721,6 +1918,25 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 
+/* ---------- 时光问候（Part 8：早午晚 + 生日） ---------- */
+function dayPart(){
+  const h = nowHour();
+  if (h >= 5 && h < 11) return 'morning';
+  if (h >= 11 && h < 14) return 'noon';
+  if (h >= 14 && h < 18) return 'afternoon';
+  if (h >= 18 && h < 23) return 'evening';
+  return 'night';
+}
+function timePhrase(){
+  const p = dayPart();
+  return p === 'morning' ? '早安，' : p === 'noon' ? '午安，'
+    : p === 'afternoon' ? '下午好，' : p === 'evening' ? '晚上好，' : '夜深了，';
+}
+function isBirthday(){
+  const b = new Date(life.bornAt), n = new Date(now());
+  return b.getMonth() === n.getMonth() && b.getDate() === n.getDate() && ageMs() >= 86400000;
+}
+
 /* ---------- 开场问候 + 自动编年史 ---------- */
 refreshMood();
 updateHUD();
@@ -1730,9 +1946,13 @@ if (isFirstBirth){
 } else if (vital.mood === 'sleeping'){
   showBubble('（小暖睡着了…轻一点）', 4);
 } else if (awayMs > 72 * 3600000){
-  showBubble(addr() + '您终于来了…小暖一直在这里等您。', 5);
+  showBubble(addr() + timePhrase() + '您终于来了…小暖一直在这里等您。', 5);
 } else if (awayMs > 24 * 3600000){
-  showBubble(addr() + '好久不见，小暖想您了。', 4.5);
+  showBubble(addr() + timePhrase() + '好久不见，小暖想您了。', 4.5);
+}
+if (!isFirstBirth && isBirthday()){
+  showBubble('🎂 今天是小暖的生日！谢谢您又陪它长大了一岁。', 6);
+  addLog('🎂', '小暖的生日，您来了。又一起长大了一岁', 'grow');
 }
 if (!isFirstBirth && awayMs > 24 * 3600000)
   addLog('🚪', '久别重逢，第 ' + life.visits + ' 次相遇', 'visit');

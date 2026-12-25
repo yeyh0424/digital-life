@@ -4,7 +4,7 @@
 > A warm-glow particle jellyfish that lives in your browser.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-life.zzurvanaes.info-ff9d5c)](https://life.zzurvanaes.info)
-[![Version](https://img.shields.io/badge/Version-v0.7.0-ff9d5c)](https://life.zzurvanaes.info)
+[![Version](https://img.shields.io/badge/Version-v0.8.0-ff9d5c)](https://life.zzurvanaes.info)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Canvas](https://img.shields.io/badge/Render-Canvas%202D-orange)
 ![Zero Dependency](https://img.shields.io/badge/Dependencies-Zero-brightgreen)
@@ -29,10 +29,10 @@
 ### 互动与陪伴
 - 🍬 **喂食**：糖粒会追着小暖被吸收，恢复能量、增进羁绊；吃太饱（≥97）会拒绝
 - 🤲 **抚摸**：长按 0.7 秒进入抚摸，它会眯眼打呼噜
-- 💬 **对话**：**25 组**规则对话，回答的是它的**真实状态**（年龄/能量/羁绊/心情/称呼），零 AI、纯本地，藏了「数字生命」彩蛋
+- 💬 **对话**：**26 组**规则对话，回答的是它的**真实状态**（年龄/能量/羁绊/心情/称呼），零 AI、纯本地，藏了「数字生命」彩蛋
 - 🏷️ **称呼记忆**：羁绊到「相识」解锁，告诉它怎么称呼你，它会记在存档里并在问候时叫你
 - 🔥 **连续探望**：按本地自然日累计连续探望天数，记录最佳 streak
-- 🏆 **成就里程碑**：18 项成就（喂食/抚摸/对话/羁绊/连续探望/年龄…），解锁即吐司提示并记入编年史
+- 🏆 **成就里程碑**：20 项成就（喂食/抚摸/对话/羁绊/连续探望/年龄/玩耍…），解锁即吐司提示并记入编年史
 - 🌙 **离线归来摘要**：离开超过 6 小时再回来，会告诉你离开了多久、能量变化、阶段成长与连续探望
 
 ### 记录与分享
@@ -47,12 +47,18 @@
 ### 体验与性能（v0.7.0）
 - ⚙️ **自适应 LOD**：按帧耗时自动降级粒子/触手/气泡绘制密度，低性能设备也流畅；`prefers-reduced-motion` 下进一步精简
 - 📱 **手机触控优化**：粗指针下放大按钮、安全区适配、长按抚摸、轻触觉振动反馈
-- ⌨️ **键盘无障碍**：F 喂食 · P 抚摸 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
+- ⌨️ **键盘无障碍**：F 喂食 · B 玩具 · P 抚摸 · C 对话 · L 编年史 · A 关于 · T 主题 · S 音效 · H 体征 · Esc 关闭；焦点管理 + `aria-live` 屏幕阅读播报 + 对话框 `aria-modal`
 - 💾 **生命存档**：全部状态仅存浏览器 localStorage，关掉页面它也在「离线生活」
+
+### 表情与自主（v0.8.0）
+- 😊 **情绪脸孔**：眼睛 + 嘴随心情变化——开心弯笑、平静浅笑、想你委屈下垂、睡着闭眼；会眨眼、视线跟着指针、受惊时瞪圆眼张嘴，睡着还会打哈欠
+- 💭 **自主小心思**：闲置时自己冒想法泡泡（「在想您…」「数气泡：一、二、三…」），开心时轻轻扭动，偶尔把小心思记进编年史（「小暖自己…」）
+- 🪀 **光球玩具**：放出一颗可拖拽的暖光球，小暖会追着它跑、顶碰撞得分；玩耍提升心情与羁绊，新增 2 项玩耍成就（18→20）
+- 🌅 **时光问候**：久别重逢按早/午/下午/晚/深夜说不同的问候；诞生周年当天会庆祝生日 🎂 并记入编年史
 
 ## 🛠 技术栈
 
-- **单文件 HTML**（约 74KB）：零依赖、零构建、零后端、零网络请求
+- **单文件 HTML**（约 83KB）：零依赖、零构建、零后端、零网络请求
 - Canvas 2D：球面分布粒子 + 预渲染 glow 精灵 + `lighter` 叠加合成
 - WebAudio：振荡器实时合成音效，无音频文件
 - localStorage：`ember_` 前缀生命存档 + 编年史 + 成就 + 称呼/连续探望
@@ -70,13 +76,13 @@ npx serve .
 
 ## 🧪 测试
 
-`tests/headless-test.cjs` 共 **371 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
+`tests/headless-test.cjs` 共 **434 项**断言通过（Node `vm` + DOM 桩无头测试，零依赖）：
 
 ```bash
 node tests/headless-test.cjs
 ```
 
-覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 25 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 18 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要。
+覆盖：心跳波形与情绪变速 / 昼夜休眠与戳醒 / 离线能量衰减下限 / 四阶段成长 / 五级羁绊 / 喂食吸收与拒食冷却 / 长按抚摸 / 26 组规则对话真实状态 / 称呼解锁与记忆 / 连续探望三日逻辑 / 20 项成就解锁 / 编年史滚动与过滤 / 存档导出导入校验 / 分享卡无头降级 / 三主题持久化 / 自适应 LOD 降级与恢复 / 键盘快捷键与焦点管理 / aria 播报 / 离线归来摘要 / 情绪脸孔表情 / 自主想法泡泡与扭动 / 光球玩具追逐碰撞拖拽 / 时光问候与生日庆祝。
 
 ## 🔒 安全说明
 
@@ -95,11 +101,13 @@ node tests/headless-test.cjs
 
 **Ember** is a warm-glow particle jellyfish living entirely inside a single HTML file. It has a two-phase *lub-dub* heartbeat driving 760 glowing particles, moods that change its heart rate (happy / calm / missing-you / sleeping), a 4-stage growth timeline, a 5-level bond system, a day-night sleep cycle, and an energy floor — **it never dies; it just waits for you**.
 
-Feed it candy, hold to pet it, chat with it (**25** rule-based replies about its *real* state — zero AI), teach it your name once your bond deepens, keep a visit streak, unlock 18 achievements, read its filtered life chronicle, export/import your save as JSON, render a shareable PNG card, toggle synthesized WebAudio heartbeat sounds, and switch among three themes (warm-night / morning-light / deep-sea glow). When you return after 6+ hours away, it greets you with an offline-reunion summary.
+Feed it candy, hold to pet it, chat with it (**26** rule-based replies about its *real* state — zero AI), teach it your name once your bond deepens, keep a visit streak, unlock 20 achievements, read its filtered life chronicle, export/import your save as JSON, render a shareable PNG card, toggle synthesized WebAudio heartbeat sounds, and switch among three themes (warm-night / morning-light / deep-sea glow). When you return after 6+ hours away, it greets you with an offline-reunion summary.
 
-v0.7.0 adds adaptive LOD (frame-time-driven draw-density scaling + `prefers-reduced-motion`), coarse-pointer touch tuning with haptics, and full keyboard accessibility (F/P/C/L/A/T/S/H/Esc) with focus management and `aria-live` announcements. All state lives in your browser's localStorage; the page makes **zero network requests**.
+v0.7.0 adds adaptive LOD (frame-time-driven draw-density scaling + `prefers-reduced-motion`), coarse-pointer touch tuning with haptics, and full keyboard accessibility (F/B/P/C/L/A/T/S/H/Esc) with focus management and `aria-live` announcements. All state lives in your browser's localStorage; the page makes **zero network requests**.
+
+v0.8.0 gives Ember a **face and a mind of its own**: eyes and a mouth that smile when happy, droop when missing you, close when sleeping (with yawns), blink, follow your pointer and widen when startled; idle **thought bubbles** with spontaneous little musings (occasionally written into the chronicle); a draggable **warm-light orb toy** it chases and bumps to score play (raising mood and bond, +2 achievements); and **time-of-day greetings** plus a **birthday celebration** on its birth anniversary.
 
 - **Live**: <https://life.zzurvanaes.info>
 - **Run locally**: open `index.html` in any browser
-- **Tests**: `node tests/headless-test.cjs` — 371 assertions, zero dependencies
+- **Tests**: `node tests/headless-test.cjs` — 434 assertions, zero dependencies
 - **License**: MIT

@@ -1,4 +1,4 @@
-/* 数字生命「小暖」无头测试 — v0.7.0 全量 371 断言（回归+生命感+羁绊+记录分享+体验性能） */
+/* 数字生命 Part 3 无头测试 — 回归 100 + 喂食/抚摸/对话/日志/音效/昼夜/哲学 */
 'use strict';
 const fs = require('fs');
 const vm = require('vm');
@@ -132,7 +132,7 @@ function tap(x, y) { downs[0]({ clientX: x, clientY: y }); ups[0](); }
 ok(A.els['bubble'].classList.contains('show'), 'bubble shown at birth');
 
 /* --- 回归（Part 1+2） --- */
-ok(R('VERSION') === '0.7.0', 'version 0.7.0');
+ok(R('VERSION') === '0.8.0', 'version 0.8.0');
 ok(R('core.length') === 760, 'core 760');
 ok(R('dust.length') === 64, 'dust 64');
 ok(R('strands.length') === 7, 'strands 7');
@@ -541,7 +541,7 @@ const I = boot({});
 ok(!I.err, 'I: boots' + (I.err ? ' -> ' + I.err.message : ''));
 const IR = I.R;
 /* ⑧ 对话扩充 15→25 */
-ok(IR('CHAT_RULES.length') === 25, 'I: chat rules 25');
+ok(IR('CHAT_RULES.length') === 26, 'I: chat rules 26');
 ok(IR('replyTo("你的梦想是什么")').length > 0, 'I: dream reply');
 const fearR = IR('replyTo("我有点害怕")');
 ok(fearR.includes('小暖') || fearR.includes('别怕'), 'I: fear comfort');
@@ -576,7 +576,7 @@ ok(I.els['nameform'].hidden === false, 'I: name form shown when unlocked');
 ok(String(I.els['namecur'].textContent).includes(IR('callName()')), 'I: namecur shows callName');
 ok(String(I.els['namelock'].textContent) === '', 'I: namelock empty when unlocked');
 /* ⑦ 成就里程碑 + 吐司 */
-ok(IR('ACHIEVEMENTS.length') === 18, 'I: achievements 18');
+ok(IR('ACHIEVEMENTS.length') === 20, 'I: achievements 20');
 ok(IR('achCount()') > 0, 'I: some achievements unlocked');
 IR('life.feeds = 10; checkAchievements()');
 ok(IR('achUnlocked("feed1")') && IR('achUnlocked("feed10")'), 'I: feed achievements unlock');
@@ -587,8 +587,8 @@ ok(IR('logArr.some(e=>e.icon==="🍭")'), 'I: achievement logged');
 I.frames(300);
 ok(!I.els['toast'].classList.contains('show'), 'I: toast auto-hides');
 I.listeners['btn-about:click'][0]();
-ok(I.els['achlist'].children.length === 18, 'I: achievement panel 18 cards');
-ok(String(I.els['achcount'].textContent).includes('/ 18'), 'I: ach count label');
+ok(I.els['achlist'].children.length === 20, 'I: achievement panel 20 cards');
+ok(String(I.els['achcount'].textContent).includes('/ 20'), 'I: ach count label');
 ok(String(I.els['aboutstats'].textContent).includes('连续探望'), 'I: about stats streak');
 /* ⑥ 连续探望 streak */
 const J = boot({ ember_life: JSON.stringify({
@@ -620,7 +620,7 @@ const M = boot({});
 M.listeners['btn-about:click'][0]();
 ok(M.els['nameform'].hidden === true, 'M: name form hidden when locked');
 ok(String(M.els['namelock'].textContent).includes('相识'), 'M: namelock hint when locked');
-ok(M.els['achlist'].children.length === 18, 'M: achievement panel renders fresh');
+ok(M.els['achlist'].children.length === 20, 'M: achievement panel renders fresh');
 
 /* ================= Phase J：第三轮 记录与分享 ================= */
 /* ⑫ 深海暖光第三主题 */
@@ -653,7 +653,7 @@ const P = boot({});
 ok(!P.err, 'P: boots' + (P.err ? ' -> ' + P.err.message : ''));
 const PR = P.R;
 const sd = PR('buildSaveData()');
-ok(sd.app === 'digital-life' && sd.version === '0.7.0', 'J: save app/version');
+ok(sd.app === 'digital-life' && sd.version === '0.8.0', 'J: save app/version');
 ok(sd.life && Array.isArray(sd.log) && sd.ach && typeof sd.theme === 'string' && typeof sd.sound === 'boolean', 'J: save shape');
 ok(PR('validateSaveData(buildSaveData())') === true, 'J: validate own save');
 ok(PR('validateSaveData(null)') === false, 'J: validate null');
@@ -839,6 +839,141 @@ const W8 = boot({ ember_life: JSON.stringify({
 }) });
 ok(W8.R('reunion.stageBefore') !== W8.R('reunion.stageAfter'), 'K: reunion stage changed');
 ok(W8.R('reunionSummaryText()').includes('长到'), 'K: reunion growth line');
+
+/* ================= Phase L：第五轮 v0.8.0 表情与自主 ================= */
+/* ① 表情系统：脸孔随情绪/眨眼/视线/受惊 */
+const F8 = boot({});
+ok(!F8.err, 'L: face boots' + (F8.err ? ' -> ' + F8.err.message : ''));
+const FR = F8.R;
+ok(FR('typeof faceExpr') === 'function' && FR('typeof drawFace') === 'function', 'L: face fns');
+ok(FR('typeof yawn') === 'number' && FR('typeof wiggle') === 'number', 'L: yawn/wiggle state');
+FR('vital.mood="calm"; creature.startle=0; petting=false');
+ok(FR('faceExpr().curve') === .25, 'L: calm soft smile');
+FR('vital.mood="happy"');
+ok(FR('faceExpr().curve') === 1, 'L: happy big smile');
+FR('vital.mood="missing"');
+ok(FR('faceExpr().curve') === -.7, 'L: missing droop');
+FR('vital.mood="sleeping"; yawn=1');
+ok(FR('faceExpr().open') === .8, 'L: sleeping yawn open');
+FR('yawn=0');
+ok(FR('faceExpr().open') === 0, 'L: sleeping no yawn closed');
+FR('vital.mood="calm"; creature.startle=.9');
+ok(FR('faceExpr().eyeRound') === 1.35 && FR('faceExpr().open') >= .7, 'L: startled wide');
+FR('creature.startle=0; petting=true');
+ok(FR('faceExpr().curve') === 1, 'L: petting smile');
+FR('petting=false; vital.mood="calm"');
+let f8err = null; try { F8.frames(30); } catch (e) { f8err = e; }
+ok(!f8err, 'L: face renders' + (f8err ? ' -> ' + f8err.message : ''));
+ok(html.includes('function drawFace'), 'L: drawFace in source');
+
+/* ② 自主小心思：想法泡泡 + 自发小动作 */
+const TH8 = boot({});
+ok(!TH8.err, 'L: thought boots' + (TH8.err ? ' -> ' + TH8.err.message : ''));
+const TR = TH8.R;
+ok(TR('THOUGHTS.length') === 10, 'L: 10 thoughts');
+ok(html.includes('id="thought" aria-hidden="true"'), 'L: thought el aria-hidden');
+ok(TR('thoughtTimer') === 22, 'L: thought timer initial 22');
+const srBefore = String(TH8.els['sr-live'].textContent);
+TR('showThought("测试想法")');
+ok(String(TH8.els['thought'].textContent).includes('💭') && String(TH8.els['thought'].textContent).includes('测试想法'), 'L: showThought text');
+ok(TH8.els['thought'].classList.contains('show'), 'L: thought shown');
+ok(TR('thoughtShowTimer') > 0, 'L: thought show timer');
+ok(String(TH8.els['sr-live'].textContent) === srBefore, 'L: thought not announced (separate from bubble)');
+TR('vital.mood="happy"; wiggle=0; idleThought()');
+ok(TR('wiggle') > 0, 'L: happy idle wiggle');
+TR('thoughtLogCd=0; logArr.length=0; idleThought()');
+ok(TR('logArr.some(e=>e.icon==="💭" && e.text.includes("小暖自己"))'), 'L: spontaneous thought logged');
+ok(TR('thoughtLogCd') > 0, 'L: thought log cooldown set');
+TR('bubbleTimer=0; lastMove=-99; thoughtTimer=0.01; toy.active=false; petting=false; vital.mood="calm"');
+TH8.frames(3);
+ok(TH8.els['thought'].classList.contains('show'), 'L: idle step fires thought');
+let th8err = null; try { TH8.frames(600); } catch (e) { th8err = e; }
+ok(!th8err, 'L: long idle no crash' + (th8err ? ' -> ' + th8err.message : ''));
+
+/* ③ 光球玩具：拖拽玩耍 + 心情羁绊 + 2 成就 */
+const TY8 = boot({});
+ok(!TY8.err, 'L: toy boots' + (TY8.err ? ' -> ' + TY8.err.message : ''));
+const TYR = TY8.R;
+ok(TYR('toy.active') === false && TYR('life.plays') === 0, 'L: toy inactive default');
+ok(TY8.listeners['btn-toy:click'] && TY8.listeners['btn-toy:click'].length === 1, 'L: btn-toy bound');
+ok(TYR('ACHIEVEMENTS.some(a=>a.id==="play1")') && TYR('ACHIEVEMENTS.some(a=>a.id==="play10")'), 'L: play achievements defined');
+TYR('toggleToy()');
+ok(TYR('toy.active') === true, 'L: toggleToy activates');
+ok(TY8.els['btn-toy'].getAttribute('aria-pressed') === 'true', 'L: toy aria-pressed');
+ok(TY8.els['bubble'].classList.contains('show'), 'L: toy bubble');
+ok(TYR('logArr.some(e=>e.icon==="🪀")'), 'L: toy logged');
+TYR('toggleToy()');
+ok(TYR('toy.active') === false && TY8.els['btn-toy'].getAttribute('aria-pressed') === 'false', 'L: toggleToy deactivates');
+const tyd = TY8.docListeners['keydown'][0];
+tyd({ key: 'b' });
+ok(TYR('toy.active') === true, 'L: B key toggles toy');
+tyd({ key: 'b' });
+ok(TYR('toy.active') === false, 'L: B key toggles off');
+TYR('toy.active=true; life.plays=0; life.bond=0; life.energy=50; toyCatch()');
+ok(TYR('life.plays') === 1 && TYR('life.bond') === 1 && TYR('life.energy') === 53, 'L: catch scores play/bond/energy');
+ok(TYR('toyExcite') > 0 && TYR('vital.mood') === 'happy', 'L: catch raises mood');
+ok(TYR('achUnlocked("play1")') === true, 'L: play1 achievement');
+TYR('life.plays=9; toyCatch()');
+ok(TYR('life.plays') === 10 && TYR('achUnlocked("play10")') === true, 'L: play10 achievement');
+/* 追逐：光球激活时小暖游向光球 */
+TYR('toy.active=true; toy.held=false; toy.catchCd=99; toy.x=200; toy.y=200; creature.x=640; creature.y=640; lastMove=-99');
+TY8.frames(150);
+ok(TYR('creature.x') < 560 && TYR('creature.y') < 560, 'L: creature chases toy');
+/* 碰撞得分 */
+TYR('toy.active=true; toy.held=false; toy.catchCd=0; toy.x=creature.x; toy.y=creature.y; life.plays=0; vital.mood="calm"');
+TY8.frames(3);
+ok(TYR('life.plays') >= 1, 'L: collision triggers catch');
+/* 拖拽：pointerdown 抓球 → move 跟随 → up 释放 */
+TYR('toy.active=true; toy.x=300; toy.y=300; toy.held=false');
+TY8.listeners['life:pointerdown'][0]({ clientX: 300, clientY: 300 });
+ok(TYR('toy.held') === true, 'L: pointerdown grabs toy');
+TY8.listeners['life:pointermove'][0]({ clientX: 360, clientY: 330 });
+ok(TYR('toy.x') === 360 && TYR('toy.y') === 330, 'L: drag moves toy');
+TY8.listeners['life:pointerup'][0]();
+ok(TYR('toy.held') === false, 'L: release drops toy');
+/* 玩耍对话规则 */
+TYR('toy.active=false');
+const playOff = TYR('replyTo("一起玩玩具")');
+ok(playOff.includes('光球') || playOff.includes('B') || playOff.includes('🪀'), 'L: play chat hint when inactive');
+TYR('toy.active=true');
+const playOn = TYR('replyTo("玩")');
+ok(playOn.includes('追') || playOn.includes('玩'), 'L: play chat when active');
+let ty8err = null; try { TY8.frames(20); } catch (e) { ty8err = e; }
+ok(!ty8err, 'L: toy renders' + (ty8err ? ' -> ' + ty8err.message : ''));
+
+/* ④ 时光问候：早午晚 + 生日 */
+const GR8 = boot({ ember_life: JSON.stringify({
+  v: 1, bornAt: FIXED - 40 * 86400000, lastSeen: FIXED - 4 * 86400000,
+  visits: 20, energy: 80, bond: 30, pokes: 100
+}) });
+ok(!GR8.err, 'L: greeting boots' + (GR8.err ? ' -> ' + GR8.err.message : ''));
+const G8R = GR8.R;
+ok(String(GR8.els['bubble'].textContent).includes('等您'), 'L: long-absence keeps 等您');
+ok(String(GR8.els['bubble'].textContent).includes('下午好'), 'L: afternoon time phrase (14h)');
+ok(G8R('typeof dayPart') === 'function' && G8R('typeof timePhrase') === 'function' && G8R('typeof isBirthday') === 'function', 'L: time fns');
+G8R('nowHour = () => 8');
+ok(G8R('dayPart()') === 'morning' && G8R('timePhrase()') === '早安，', 'L: morning');
+G8R('nowHour = () => 12');
+ok(G8R('dayPart()') === 'noon' && G8R('timePhrase()') === '午安，', 'L: noon');
+G8R('nowHour = () => 15');
+ok(G8R('dayPart()') === 'afternoon', 'L: afternoon');
+G8R('nowHour = () => 20');
+ok(G8R('dayPart()') === 'evening' && G8R('timePhrase()') === '晚上好，', 'L: evening');
+G8R('nowHour = () => 2');
+ok(G8R('dayPart()') === 'night' && G8R('timePhrase()') === '夜深了，', 'L: night');
+G8R('nowHour = () => 14');
+ok(G8R('isBirthday()') === false, 'L: not birthday (born 11-15)');
+/* 生日：bornAt 周年 + 短探望仍庆祝 */
+const BD8 = boot({ ember_life: JSON.stringify({
+  v: 1, bornAt: FIXED - 365 * 86400000, lastSeen: FIXED - 2 * 3600000,
+  visits: 5, energy: 80, bond: 10, pokes: 10
+}) });
+ok(!BD8.err, 'L: birthday boots' + (BD8.err ? ' -> ' + BD8.err.message : ''));
+ok(BD8.R('isBirthday()') === true, 'L: birthday detected');
+ok(String(BD8.els['bubble'].textContent).includes('生日'), 'L: birthday greeting');
+ok(BD8.R('logArr.some(e=>e.icon==="🎂")'), 'L: birthday logged');
+const NB8 = boot({});
+ok(NB8.R('isBirthday()') === false, 'L: fresh birth not birthday');
 
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
